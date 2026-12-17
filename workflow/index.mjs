@@ -1,4 +1,6 @@
 import { createHash } from 'node:crypto';
+import { readReceipt } from '../dist/src/receipt.js';
+import { portableCompilerOptions } from '../dist/src/identity.js';
 import ts from 'typescript';
 import { createRequire } from 'node:module';
 import { spawnSync } from 'node:child_process';
@@ -561,8 +563,10 @@ export const readRun = (file, ancestors = new Set()) => {
       digest(contract.observation) === digest(obligation(contract.execution, contractProbe)),
     'Contract projection differs from registered raw observations'
   );
-  const engine = json(inside(directory, 'engine.json')),
-    engineExecution = json(inside(directory, 'engine-execution.json'));
+  const engineFile = inside(directory, 'engine.json');
+  const engine =
+    manifest.language === 'typescript' ? readReceipt(readFileSync(engineFile)) : json(engineFile);
+  const engineExecution = json(inside(directory, 'engine-execution.json'));
   ensure(
     executionValid(engineExecution) &&
       engine.mode === 'verify' &&
@@ -722,7 +726,10 @@ export const readRun = (file, ancestors = new Set()) => {
     ensure(
       domains.length > 0 &&
         paths.length > 0 &&
-        engine.schemaVersion === 'ts-assay-receipt/0.1' &&
+        (engine.schemaVersion === 'ts-assay-receipt/0.1' ||
+          engine.schemaVersion === 'ts-assay-receipt/0.2' ||
+          engine.schemaVersion === 'ts-assay-receipt/0.3') &&
+        (engine.schemaVersion !== 'ts-assay-receipt/0.3' || engine.identity?.complete === true) &&
         digest(engine.scope.scannedPaths) === digest(paths) &&
         digest(engine.scope.domainPaths) === digest(domains) &&
         digest(engine.scope.boundaryPaths) === digest(boundaries) &&
@@ -732,13 +739,33 @@ export const readRun = (file, ancestors = new Set()) => {
         engine.scope.complete === true,
       'Engine scope differs from captured policy'
     );
-    const expected = sha(
-      paths.map((entry) => entry + '\u0000' + data.get(entry).toString('utf8')).join('\u0000')
-    );
+    const expected =
+      engine.schemaVersion === 'ts-assay-receipt/0.3'
+        ? digest(paths.map((entry) => ({ path: entry, digest: sha(data.get(entry)) })))
+        : sha(
+            paths.map((entry) => entry + '\u0000' + data.get(entry).toString('utf8')).join('\u0000')
+          );
     ensure(
       engine.candidate.sourceContentDigest === expected,
       'Engine source digest differs from captured bytes'
     );
+    if (engine.schemaVersion === 'ts-assay-receipt/0.3') {
+      ensure(
+        engine.identity.sources.every(
+          (source) =>
+            data.has(source.path) &&
+            source.digest !== null &&
+            source.digest === sha(data.get(source.path))
+        ) &&
+          engine.identity.policy.raw === decodeUTF8(policyBytes) &&
+          engine.identity.locks.some(
+            (lock) =>
+              lock.path === 'package-lock.json' &&
+              lock.digest === sha(data.get('package-lock.json'))
+          ),
+        'Engine per-file source/policy/lock identity differs from captured bytes'
+      );
+    }
     const normalize = (value) =>
       Array.isArray(value)
         ? value.map(normalize)
@@ -757,6 +784,9 @@ export const readRun = (file, ancestors = new Set()) => {
       domainGlobs: stringSort(policy.domainGlobs),
       boundaryGlobs: stringSort(policy.boundaryGlobs ?? []),
       excludedGlobs: stringSort(policy.excludedGlobs ?? []),
+      ...(engine.schemaVersion === 'ts-assay-receipt/0.3'
+        ? { generatedGlobs: stringSort(policy.generatedGlobs ?? []) }
+        : {}),
       requiredCommands: stringSort(policy.requiredCommands),
       escapeHatches: policy.escapeHatches,
       discriminantFields: stringSort(policy.discriminantFields ?? ['kind', 'type']),
@@ -803,7 +833,11 @@ export const readRun = (file, ancestors = new Set()) => {
     );
     ensure(
       configured.errors.length === 0 &&
-        tsDigest(configured.options) === engine.projectConfig.effectiveCompilerOptionsDigest,
+        tsDigest(
+          engine.schemaVersion === 'ts-assay-receipt/0.3'
+            ? portableCompilerOptions(record.applicationRoot, configured.options)
+            : configured.options
+        ) === engine.projectConfig.effectiveCompilerOptionsDigest,
       'Engine effective compiler options differ from captured configuration'
     );
   }
@@ -1118,8 +1152,11 @@ export const verifyApplication = (manifestPath, output, options = {}) => {
       app.root
     );
     retained['engine-execution.json'] = engineExecution;
-    const engine = json(engineJson),
-      after = snapshot(loadApplication(manifestPath));
+    const engine =
+      app.manifest.language === 'typescript'
+        ? readReceipt(readFileSync(engineJson))
+        : json(engineJson);
+    const after = snapshot(loadApplication(manifestPath));
     observedEngine = engine;
     const unchanged =
       before.digest === after.digest &&

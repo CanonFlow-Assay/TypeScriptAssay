@@ -5,3 +5,14 @@ docs/evidence/m1-octokit-graphqljs/report.sarif
 
 # Generated consumer compiler output.
 playground/reservation/build/
+
+# Byte-for-byte legacy wire fixtures. The reader test checks canonical encoding.
+tests/fixtures/wp1/analyzer-locked.json
+tests/fixtures/wp1/analyzer-no-lock.json
+tests/fixtures/wp1/scan-bad.json
+tests/fixtures/wp1/scan-clean.json
+tests/fixtures/wp1/tool-failure.json
+tests/fixtures/wp1/verify-clean.json
+
+# Genuine alternate-source receipt; formatting would change the recorded evidence bytes.
+tests/fixtures/wp6/alternate/verify.json

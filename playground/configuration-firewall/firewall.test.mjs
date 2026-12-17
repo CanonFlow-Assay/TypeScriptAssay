@@ -14,16 +14,25 @@ const transpiled = ts.transpileModule(sourceText, {
   },
   reportDiagnostics: true
 });
-assert.equal(transpiled.diagnostics?.length ?? 0, 0, 'TypeScript configuration firewall must compile cleanly');
+assert.equal(
+  transpiled.diagnostics?.length ?? 0,
+  0,
+  'TypeScript configuration firewall must compile cleanly'
+);
 
-const moduleUrl = 'data:text/javascript;base64,' + Buffer.from(transpiled.outputText, 'utf8').toString('base64');
+const moduleUrl =
+  'data:text/javascript;base64,' + Buffer.from(transpiled.outputText, 'utf8').toString('base64');
 const { loadConfiguration, canonicalConfiguration } = await import(moduleUrl);
 
 test('CFG-001 canonical configuration firewall cases', () => {
   const cases = [
     [
       'valid',
-      { 'Service:Endpoint': 'https://api.example.test', 'Service:RetryLimit': '3', 'Service:Mode': 'read-only' },
+      {
+        'Service:Endpoint': 'https://api.example.test',
+        'Service:RetryLimit': '3',
+        'Service:Mode': 'read-only'
+      },
       'loaded|https://api.example.test/|3|ReadOnly'
     ],
     [
@@ -38,12 +47,20 @@ test('CFG-001 canonical configuration firewall cases', () => {
     ],
     [
       'bad-limit',
-      { 'Service:Endpoint': 'https://api.example.test', 'Service:RetryLimit': '0', 'Service:Mode': 'write' },
+      {
+        'Service:Endpoint': 'https://api.example.test',
+        'Service:RetryLimit': '0',
+        'Service:Mode': 'write'
+      },
       'rejected|invalid-range:Service:RetryLimit'
     ],
     [
       'bad-mode',
-      { 'Service:Endpoint': 'https://api.example.test', 'Service:RetryLimit': '3', 'Service:Mode': 'admin' },
+      {
+        'Service:Endpoint': 'https://api.example.test',
+        'Service:RetryLimit': '3',
+        'Service:Mode': 'admin'
+      },
       'rejected|invalid-mode:Service:Mode'
     ],
     [

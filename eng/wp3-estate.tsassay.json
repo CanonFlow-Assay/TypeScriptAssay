@@ -1,0 +1,43 @@
+{
+  "schemaVersion": "ts-assay-policy/0.1",
+  "profile": "new",
+  "domainGlobs": ["src/model.ts", "src/verdict.ts"],
+  "boundaryGlobs": [
+    "src/analyzer.ts",
+    "src/artifact-paths.ts",
+    "src/canonical.ts",
+    "src/catalog.ts",
+    "src/cli.ts",
+    "src/command-evidence.ts",
+    "src/commands.ts",
+    "src/evidence.ts",
+    "src/identity.ts",
+    "src/json.ts",
+    "src/legacy.ts",
+    "src/policy.ts",
+    "src/process-owner.ts",
+    "src/receipt.ts",
+    "src/sarif.ts",
+    "src/scope-entry.ts",
+    "src/scope.ts",
+    "src/sync-entry.ts",
+    "src/test-report.ts",
+    "src/version.ts",
+    "tests/wp3-authority.test.ts",
+    "tests/wp3-owner.test.ts",
+    "tests/wp3-policy.test.ts",
+    "tests/wp3-report.test.ts"
+  ],
+  "excludedGlobs": ["artifacts/**", "dist/**", "node_modules/**"],
+  "requiredCommands": [
+    "npm run typecheck",
+    "node --test --test-reporter=tap dist/tests/wp3*.test.js"
+  ],
+  "escapeHatches": {
+    "assertions": "allow-with-receipt",
+    "nonNullAssertions": "forbid",
+    "directives": "forbid"
+  },
+  "discriminantFields": ["kind", "type"],
+  "transportTypeNames": []
+}

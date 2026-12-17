@@ -1,0 +1,90 @@
+{
+  "artifacts": {
+    "sarifDigest": "a26d1040c5c4d10fdac0ecc827a601849ac13b1ab0ee84fda3536df5a658c7ea"
+  },
+  "authoritative": false,
+  "authorityLimitations": [
+    "Static observations are limited to selected TypeScript/TSX files and configured rules.",
+    "Readonly evidence is compile-time surface evidence, not deep runtime immutability.",
+    "No finding set proves business correctness, runtime validation completeness, security, or purity.",
+    "Blocking static-policy findings were observed."
+  ],
+  "candidate": {
+    "revision": "9e585c0170bc5dae1c8cbcd2734edbb4212f8b23",
+    "sourceContentDigest": "7643825c3fd5e120fdb16f24de5fa914cf9470b05f5834be8ac3120cbbaa63cb"
+  },
+  "findings": [
+    {
+      "baseline": false,
+      "column": 21,
+      "fingerprint": "cf059e6f486d73aba103fff6c277423004a9a9075569c6dd54bf1a1eedaeea43",
+      "line": 1,
+      "message": "Explicit any is forbidden.",
+      "path": "src/domain/value.ts",
+      "ruleId": "TSA-B02",
+      "severity": "error"
+    }
+  ],
+  "findingsDigest": "8635cc1d7e14409955bdfcfa3b90e84f4f360cea0d302d3712b194de24e1fc7d",
+  "generatedAt": "2026-12-13T00:00:00.000Z",
+  "mode": "scan",
+  "packageLockDigest": "55a2c2cc8e0d20fdc1ffb49a48bd143f7e808135e913c86ef1b1c2d2a59a19d4",
+  "policy": {
+    "digest": "5ebb1128379eec5e8532be4e8b9bb1658bfcde522d53820f141c613d87866fda",
+    "profile": "new"
+  },
+  "projectConfig": {
+    "chain": [
+      {
+        "digest": "344268f80f1ecddf88973f0e0b7d0e7174045695f87c52ac6ee4344a36bf420c",
+        "path": "tsconfig.json"
+      }
+    ],
+    "complete": true,
+    "effectiveCompilerOptionsDigest": "4a038422da4a0d24f9b3471ddc994d1b22e6c19ef2a8355cb75a3a1cdebf8fc8"
+  },
+  "requiredCommands": [
+    {
+      "command": "node -e \"process.exit(0)\"",
+      "exitCode": null,
+      "outputDigest": null,
+      "status": "not-run"
+    }
+  ],
+  "ruleCatalogDigest": "e80317f92de666c51a08e10f8a357c8b1d18abacbf13fd1c39ad7f77d74b475c",
+  "schemaVersion": "ts-assay-receipt/0.1",
+  "scope": {
+    "boundaryPaths": [],
+    "complete": true,
+    "domainPaths": [
+      "src/domain/value.ts"
+    ],
+    "excludedPaths": [],
+    "scannedPaths": [
+      "src/domain/value.ts"
+    ],
+    "unloadedPaths": [],
+    "unmatchedGlobs": []
+  },
+  "toolchain": {
+    "cli": "0.1.0",
+    "node": "v20.20.2",
+    "packageManager": "npm 10.8.2",
+    "typescript": "5.7.3"
+  },
+  "verdict": {
+    "findings": [
+      {
+        "baseline": false,
+        "column": 21,
+        "fingerprint": "cf059e6f486d73aba103fff6c277423004a9a9075569c6dd54bf1a1eedaeea43",
+        "line": 1,
+        "message": "Explicit any is forbidden.",
+        "path": "src/domain/value.ts",
+        "ruleId": "TSA-B02",
+        "severity": "error"
+      }
+    ],
+    "kind": "Fail"
+  }
+}

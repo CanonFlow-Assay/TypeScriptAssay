@@ -43,12 +43,16 @@
     "typecheck": "tsc --noEmit",
     "build": "tsc -p tsconfig.build.json",
     "test": "npm run build && node --test dist/tests/assay.test.js",
-    "verify": "npm run format:check && npm run lint && npm run typecheck && npm test && npm run build",
+    "test:wp1": "npm run build && node --test --test-reporter=tap dist/tests/wp1*.test.js",
+    "test:wp2": "npm run build && node --test --test-reporter=tap dist/tests/wp2*.test.js",
+    "test:wp3": "npm run build && node --test --test-reporter=tap dist/tests/wp3*.test.js",
+    "test:wp4": "npm run build && node --test --test-reporter=tap dist/tests/wp4*.test.js",
+    "verify": "npm run format:check && npm run lint && npm run typecheck && npm test && npm run test:wp1 && npm run test:wp2 && npm run test:wp3 && npm run test:wp4 && npm run build",
     "playground": "npm run build && node playground/run.mjs",
     "playground:serve": "node playground/reservation/run-tests.mjs && node playground/serve.mjs",
     "test:playground": "node playground/reservation/run-tests.mjs && node --test playground/workflow.test.mjs",
     "lifecycle": "node eng/try-lifecycle.mjs",
-    "test:lifecycle": "node --test workflow/tests/*.test.mjs"
+    "test:lifecycle": "npm run build && node --test workflow/tests/*.test.mjs"
   },
   "devDependencies": {
     "@eslint/js": "9.17.0",

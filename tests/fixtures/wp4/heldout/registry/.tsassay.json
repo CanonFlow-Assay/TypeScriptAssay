@@ -1,0 +1,15 @@
+{
+  "schemaVersion": "ts-assay-policy/0.1",
+  "profile": "new",
+  "domainGlobs": ["src/assets/**/*.ts"],
+  "boundaryGlobs": ["src/storage/**/*.ts"],
+  "excludedGlobs": [],
+  "requiredCommands": [],
+  "escapeHatches": {
+    "assertions": "forbid",
+    "nonNullAssertions": "forbid",
+    "directives": "forbid"
+  },
+  "discriminantFields": ["type"],
+  "transportTypeNames": ["AssetDto"]
+}

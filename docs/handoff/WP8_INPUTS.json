@@ -1,0 +1,152 @@
+{
+  "status": "proposed-inputs-only",
+  "security": "Inconclusive",
+  "base": "2714a83134da6338d13f28d0d6c80604dbd33ebc",
+  "assessment": "09dbbcf1dc8a14769ac3f7d41ee4d1fa34a77fd3",
+  "inventory": "d1286504d7df836e43393d58e8c19068a43b5f60b2fb8814a51093ef2d8340a8",
+  "securityAssayCommit": "30e136e9b33c70060ac8f9a0794a57cd63542c32",
+  "securityAssayLockSha256": "e34131530f9793822de7e36571fa6ffdb13cd99ec4771ad68f0964c339d92abc",
+  "platform": "linux/amd64",
+  "tools": [
+    {
+      "tool": "syft",
+      "version": "1.55.0",
+      "archiveSha256": "bb65249542db5fedeeb4d3f9b018b75e7264dbfbbb10486f044581a92f90490d",
+      "binarySha256": "64c9631c3560336c55c549df0de08cd577d02399c9de807ac390960a4ed5c351",
+      "configurationSha256": "b0a35d4485556b3633704a48cf84c014dd1ae580078016747ca5a96db9d9f3bb"
+    },
+    {
+      "tool": "grype",
+      "version": "0.121.0",
+      "archiveSha256": "64e07133d3486115de647a66581461dccf5c732748a0a3119077395565f15519",
+      "binarySha256": "bd511334178bc3002eb9eb58880f89e01e35f7fed7cfbe671171127a8afa3596",
+      "configurationSha256": "dbf473df1a13d364034dd97dc340f0b48ae368fbfd69462137d6eb9aad677ab6"
+    }
+  ],
+  "database": {
+    "requiredSchema": 6,
+    "maximumAgeSeconds": 86400,
+    "timeSource": "UTC",
+    "futureToleranceSeconds": 0,
+    "candidate": null,
+    "expiredReference": {
+      "built": "2026-11-15T06:19:39Z",
+      "version": "v6.1.10",
+      "databaseSha256": "fa275cadd0a343b4ee8445b28c6e14017fe4d0a5b0e8a1a6c8279391278c3bea",
+      "approvedForExecution": false
+    }
+  },
+  "execution": {
+    "authorized": false,
+    "maxCPUs": 2,
+    "memoryMiB": 4096,
+    "swapMiB": 0,
+    "tasks": 128,
+    "wallSeconds": 180,
+    "cleanupSeconds": 5,
+    "maxOutputMiB": 128,
+    "tmpfsMiB": 256,
+    "network": "none",
+    "identity": "non-root",
+    "readOnlyRoot": true
+  },
+  "controls": [
+    {
+      "case": "known",
+      "expectedVerdict": "Fail",
+      "expectedExit": 1,
+      "file": "controls/known.json",
+      "sha256": "d8051bde36d96c8ac96848b638c63faa0dfb7f95ec67c25df081e77f588033d6",
+      "dependency": "js-yaml@4.3.1",
+      "advisory": "GHSA-2883-xcg3-v3hh"
+    },
+    {
+      "case": "clean",
+      "expectedVerdict": "Pass",
+      "expectedExit": 0,
+      "file": "controls/clean.json",
+      "sha256": "15de29b4907e993dd1f48106cc8aca9774a4107a7531c3b52794eee18b913cc3",
+      "dependency": "is-number@7.0.0"
+    },
+    {
+      "case": "malformed",
+      "expectedVerdict": "ToolFailure",
+      "expectedExit": 3,
+      "file": "controls/malformed.json",
+      "sha256": "04e415cc68427cc3a016a1e7b2cbdf0a4d4a8c4de2fb56ad2aee58e38be8348b"
+    },
+    {
+      "case": "duplicate",
+      "expectedVerdict": "ToolFailure",
+      "expectedExit": 3,
+      "file": "controls/duplicate.json",
+      "sha256": "23d359e41a3eee09f51dfc841e96f888b2623cfd41ed1e6d17a7197b0c45ffb9"
+    },
+    {
+      "case": "missing-lock",
+      "expectedVerdict": "Inconclusive",
+      "expectedExit": 2
+    },
+    {
+      "case": "missing-database",
+      "expectedVerdict": "Inconclusive",
+      "expectedExit": 2
+    },
+    {
+      "case": "expired-at-start",
+      "expectedVerdict": "Inconclusive",
+      "expectedExit": 2
+    },
+    {
+      "case": "expired-at-end",
+      "expectedVerdict": "Inconclusive",
+      "expectedExit": 2
+    },
+    {
+      "case": "future-build",
+      "expectedVerdict": "Inconclusive",
+      "expectedExit": 2
+    },
+    {
+      "case": "unmatched-lock",
+      "expectedVerdict": "ToolFailure",
+      "expectedExit": 3
+    },
+    {
+      "case": "changed-input-hash",
+      "expectedVerdict": "ToolFailure",
+      "expectedExit": 3
+    },
+    {
+      "case": "ignored-record",
+      "expectedVerdict": "ToolFailure",
+      "expectedExit": 3
+    },
+    {
+      "case": "missing-occurrence",
+      "expectedVerdict": "Inconclusive",
+      "expectedExit": 2
+    },
+    {
+      "case": "unknown-severity",
+      "expectedVerdict": "Inconclusive",
+      "expectedExit": 2
+    },
+    {
+      "case": "contradictory-report",
+      "expectedVerdict": "ToolFailure",
+      "expectedExit": 3
+    },
+    {
+      "case": "failed-launch",
+      "expectedVerdict": "ToolFailure",
+      "expectedExit": 3
+    },
+    {
+      "case": "incomplete-cleanup",
+      "expectedVerdict": "ToolFailure",
+      "expectedExit": 3
+    }
+  ],
+  "networkAuthorization": false
+}

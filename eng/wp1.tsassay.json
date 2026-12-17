@@ -1,0 +1,27 @@
+{
+  "schemaVersion": "ts-assay-policy/0.1",
+  "profile": "new",
+  "domainGlobs": ["src/model.ts", "src/verdict.ts"],
+  "boundaryGlobs": [
+    "src/cli.ts",
+    "src/evidence.ts",
+    "src/policy.ts",
+    "src/receipt.ts",
+    "src/sarif.ts",
+    "src/version.ts",
+    "tests/assay.test.ts",
+    "tests/wp1-cli.test.ts",
+    "tests/wp1-reader.test.ts",
+    "tests/wp1-verdict.test.ts",
+    "tests/wp1.test.ts"
+  ],
+  "excludedGlobs": ["artifacts/**", "dist/**", "node_modules/**"],
+  "requiredCommands": ["npm run typecheck", "npm run test:wp1"],
+  "escapeHatches": {
+    "assertions": "allow-with-receipt",
+    "nonNullAssertions": "forbid",
+    "directives": "forbid"
+  },
+  "discriminantFields": ["kind", "type"],
+  "transportTypeNames": []
+}

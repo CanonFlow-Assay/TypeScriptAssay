@@ -1,0 +1,49 @@
+{
+  "artifacts": {
+    "sarifDigest": "d3ea519d2968d1183f5549c1a9203c260288eb242895fd9db107803b51212548"
+  },
+  "authoritative": false,
+  "authorityLimitations": [
+    "No .tsassay.json found for target missing"
+  ],
+  "candidate": {
+    "revision": null,
+    "sourceContentDigest": null
+  },
+  "findings": [],
+  "findingsDigest": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+  "generatedAt": "2026-12-13T00:00:00.000Z",
+  "mode": "scan",
+  "packageLockDigest": null,
+  "policy": {
+    "digest": null,
+    "profile": null
+  },
+  "projectConfig": {
+    "chain": [],
+    "complete": false,
+    "effectiveCompilerOptionsDigest": null
+  },
+  "requiredCommands": [],
+  "ruleCatalogDigest": "e80317f92de666c51a08e10f8a357c8b1d18abacbf13fd1c39ad7f77d74b475c",
+  "schemaVersion": "ts-assay-receipt/0.1",
+  "scope": {
+    "boundaryPaths": [],
+    "complete": false,
+    "domainPaths": [],
+    "excludedPaths": [],
+    "scannedPaths": [],
+    "unloadedPaths": [],
+    "unmatchedGlobs": []
+  },
+  "toolchain": {
+    "cli": "0.1.0",
+    "node": "v20.20.2",
+    "packageManager": "npm 10.8.2",
+    "typescript": "5.7.3"
+  },
+  "verdict": {
+    "error": "No .tsassay.json found for target missing",
+    "kind": "ToolFailure"
+  }
+}

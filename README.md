@@ -31,15 +31,20 @@ npm run format:check
 npm run lint
 npm run typecheck
 npm test
+npm run test:wp1
+npm run test:wp2
 npm run build
 node dist/src/cli.js doctor examples/clean
 node dist/src/cli.js verify examples/clean --json artifacts/receipt.json --sarif artifacts/report.sarif
+node dist/src/cli.js read artifacts/receipt.json
 node dist/src/cli.js explain TSA-D02
 ```
 
 `doctor` describes installed tooling and policy readiness; it makes no compliance claim. `scan` performs static analysis and records required evidence as `not-run`. `verify` executes every configured required command and binds its status, exit code, and output digest to its receipt. Receipts also bind the resolved `tsconfig`/`extends` chain, exact config digests, and effective Compiler API options digest.
 
-`verify` exits `0` for Pass, `1` for Fail, and `2` for Inconclusive or ToolFailure. Invalid policy, a missing target, a parser/project failure, incomplete source scope, unavailable required commands, and skipped evidence cannot become Pass.
+`scan`, `verify` and `read` exit `0` for Pass, `1` for Fail, `2` for Inconclusive and `3` for ToolFailure. Producer failures have first priority. Known violations or failed required commands outrank evidence gaps. Only a complete, successful verification can be authoritative.
+
+The default receipt is `ts-assay-receipt/0.3`. It adds per-file source dispositions and digests, raw and normalized policy identity, applicable lock and direct project-reference evidence, portable effective compiler options, and a fail-closed identity binding. Append `--compat v0.1` to select the original wire format and shared exit 2 for Inconclusive and ToolFailure. The reader recognizes v0.1, v0.2 and v0.3 automatically. It checks recorded evidence without rerunning commands or making a new compliance claim. See the [WP1 decision contract](docs/handoff/WP1_RECEIPTS.md) and [WP2 identity contract](docs/handoff/WP2_IDENTITY.md).
 
 ## Runnable playground
 
@@ -56,6 +61,7 @@ Create `.tsassay.json` at the project root:
   "domainGlobs": ["src/domain/**/*.ts"],
   "boundaryGlobs": ["src/adapters/**/*.ts"],
   "excludedGlobs": ["dist/**", "node_modules/**"],
+  "generatedGlobs": ["src/generated/**"],
   "requiredCommands": ["npm run typecheck", "npm test"],
   "escapeHatches": {
     "assertions": "forbid",
@@ -67,7 +73,7 @@ Create `.tsassay.json` at the project root:
 }
 ```
 
-See [scope and profiles](docs/scope-and-profiles.md), [the evidence model](docs/evidence-model.md), the [rule catalog](docs/rule-catalog.md), and [release preparation](docs/release-preparation.md) for the complete v0.1 contract and local package proof.
+See [scope and profiles](docs/scope-and-profiles.md), [the evidence model](docs/evidence-model.md), the [rule catalog](docs/rule-catalog.md), and [release preparation](docs/release-preparation.md) for the policy contract and local package proof.
 
 ## Relationship to adjacent tools
 

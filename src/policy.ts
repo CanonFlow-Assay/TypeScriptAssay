@@ -2,7 +2,8 @@ import { existsSync, readFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import type { BaselineEntry, EscapeHatchPolicy, Policy } from './model.js';
 import { canonicalJson, sha256 } from './canonical.js';
-
+import { parseJson } from './json.js';
+import { commandName, decodeCommands } from './commands.js';
 const POLICY_FILE = '.tsassay.json';
 
 type JsonObject = Record<string, unknown>;
@@ -78,6 +79,8 @@ const baseline = (value: unknown, profile: string): readonly BaselineEntry[] => 
 export interface LoadedPolicy {
   readonly root: string;
   readonly path: string;
+  readonly raw: string;
+  readonly rawDigest: string;
   readonly policy: Policy;
   readonly digest: string;
 }
@@ -98,15 +101,28 @@ export const findPolicyPath = (target: string): string | null => {
 
 export const loadPolicy = (target: string): LoadedPolicy => {
   const path = findPolicyPath(target);
-  if (path === null) throw new Error(`No ${POLICY_FILE} found for target ${resolve(target)}`);
-  let raw: unknown;
+  if (path === null) throw new Error(`No ${POLICY_FILE} found for the requested target.`);
+  const raw = readFileSync(path, 'utf8');
+  let decoded: unknown;
   try {
-    raw = JSON.parse(readFileSync(path, 'utf8'));
+    decoded = parseJson(raw, 'policy');
   } catch (error) {
     throw new Error(
       `Invalid policy JSON: ${error instanceof Error ? error.message : String(error)}`
     );
   }
+  const policy = decodePolicy(decoded);
+  return {
+    root: dirname(path),
+    path,
+    raw,
+    rawDigest: sha256(raw),
+    policy,
+    digest: sha256(canonicalJson(policy))
+  };
+};
+
+export const decodePolicy = (raw: unknown): Policy => {
   const record = object(raw, 'policy');
   noUnknownKeys(
     record,
@@ -116,6 +132,7 @@ export const loadPolicy = (target: string): LoadedPolicy => {
       'domainGlobs',
       'boundaryGlobs',
       'excludedGlobs',
+      'generatedGlobs',
       'requiredCommands',
       'escapeHatches',
       'discriminantFields',
@@ -124,8 +141,11 @@ export const loadPolicy = (target: string): LoadedPolicy => {
     ],
     'policy'
   );
-  if (record.schemaVersion !== 'ts-assay-policy/0.1')
-    throw new Error('policy.schemaVersion must be ts-assay-policy/0.1');
+  if (
+    record.schemaVersion !== 'ts-assay-policy/0.1' &&
+    record.schemaVersion !== 'ts-assay-policy/0.2'
+  )
+    throw new Error('Unknown policy.schemaVersion');
   if (record.profile !== 'new' && record.profile !== 'converge')
     throw new Error('policy.profile must be new or converge');
   const policy: Policy = {
@@ -134,7 +154,11 @@ export const loadPolicy = (target: string): LoadedPolicy => {
     domainGlobs: strings(record.domainGlobs, 'domainGlobs'),
     boundaryGlobs: strings(record.boundaryGlobs ?? [], 'boundaryGlobs', true),
     excludedGlobs: strings(record.excludedGlobs ?? [], 'excludedGlobs', true),
-    requiredCommands: strings(record.requiredCommands, 'requiredCommands', true),
+    generatedGlobs: strings(record.generatedGlobs ?? [], 'generatedGlobs', true),
+    requiredCommands:
+      record.schemaVersion === 'ts-assay-policy/0.1'
+        ? strings(record.requiredCommands, 'requiredCommands', true)
+        : decodeCommands(record.requiredCommands),
     escapeHatches: escapeHatches(record.escapeHatches),
     discriminantFields: strings(
       record.discriminantFields ?? ['kind', 'type'],
@@ -143,10 +167,15 @@ export const loadPolicy = (target: string): LoadedPolicy => {
     transportTypeNames: strings(record.transportTypeNames ?? [], 'transportTypeNames', true),
     baseline: baseline(record.baseline, record.profile)
   };
+  if (
+    policy.requiredCommands.some((command) => commandName(command).trim() === '') ||
+    new Set(policy.requiredCommands.map(commandName)).size !== policy.requiredCommands.length
+  )
+    throw new Error('Required commands must be nonempty and unique');
   const duplicateBaseline = policy.baseline.find(
     (entry, index, entries) => index > 0 && entry.fingerprint === entries[index - 1]?.fingerprint
   );
   if (duplicateBaseline !== undefined)
     throw new Error(`Duplicate baseline fingerprint ${duplicateBaseline.fingerprint}`);
-  return { root: dirname(path), path, policy, digest: sha256(canonicalJson(policy)) };
+  return policy;
 };

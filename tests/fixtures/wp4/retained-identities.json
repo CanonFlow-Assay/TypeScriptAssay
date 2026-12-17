@@ -1,0 +1,203 @@
+{
+  "schemaVersion": "ts-assay-wp4-retained/0.1",
+  "fixtures": {
+    "TSA-B01": {
+      "good": { "verdict": "Inconclusive", "findings": [] },
+      "bad": {
+        "verdict": "Fail",
+        "findings": [
+          {
+            "ruleId": "TSA-B01",
+            "severity": "error",
+            "message": "Boundary parameter claims a trusted domain type; accept unknown then decode.",
+            "path": "src/adapters/http.ts",
+            "line": 2,
+            "column": 24,
+            "fingerprint": "73122e158ed785641a3c9902c555b0d5c30d1becd3eb84cfd1b9405411155581",
+            "baseline": false
+          }
+        ]
+      }
+    },
+    "TSA-B02": {
+      "good": { "verdict": "Inconclusive", "findings": [] },
+      "bad": {
+        "verdict": "Fail",
+        "findings": [
+          {
+            "ruleId": "TSA-B02",
+            "severity": "error",
+            "message": "Explicit any is forbidden.",
+            "path": "src/domain/value.ts",
+            "line": 1,
+            "column": 21,
+            "fingerprint": "cf059e6f486d73aba103fff6c277423004a9a9075569c6dd54bf1a1eedaeea43",
+            "baseline": false
+          }
+        ]
+      }
+    },
+    "TSA-B03": {
+      "good": { "verdict": "Inconclusive", "findings": [] },
+      "bad": {
+        "verdict": "Fail",
+        "findings": [
+          {
+            "ruleId": "TSA-B03",
+            "severity": "error",
+            "message": "Type assertion requires explicit soundness-escape policy treatment.",
+            "path": "src/domain/value.ts",
+            "line": 1,
+            "column": 22,
+            "fingerprint": "dc13c57f695f360f595d1ac29bf5ae8f914052d2f55b1807bfcf337ae9a67c94",
+            "baseline": false
+          }
+        ]
+      }
+    },
+    "TSA-D01": {
+      "good": { "verdict": "Inconclusive", "findings": [] },
+      "bad": {
+        "verdict": "Fail",
+        "findings": [
+          {
+            "ruleId": "TSA-D01",
+            "severity": "error",
+            "message": "Throw is forbidden in configured domain paths.",
+            "path": "src/domain/decision.ts",
+            "line": 2,
+            "column": 3,
+            "fingerprint": "b12897db4fcaacb7ac4b0c7ef8fa33fe4c693ce966e0c26b9c048a4e72179744",
+            "baseline": false
+          }
+        ]
+      }
+    },
+    "TSA-D02": {
+      "good": { "verdict": "Inconclusive", "findings": [] },
+      "bad": {
+        "verdict": "Fail",
+        "findings": [
+          {
+            "ruleId": "TSA-D02",
+            "severity": "error",
+            "message": "Discriminated union is missing kind case(s): error.",
+            "path": "src/domain/outcome.ts",
+            "line": 5,
+            "column": 11,
+            "fingerprint": "10258929045f605f916a20c9d0ef4bca22b3e63ad035bc050461fa0ec2b60b29",
+            "baseline": false
+          }
+        ]
+      }
+    },
+    "TSA-D03": {
+      "good": { "verdict": "Inconclusive", "findings": [] },
+      "bad": {
+        "verdict": "Fail",
+        "findings": [
+          {
+            "ruleId": "TSA-D03",
+            "severity": "error",
+            "message": "Dynamic indexed access is not refined by a recognized guard.",
+            "path": "src/domain/lookup.ts",
+            "line": 2,
+            "column": 3,
+            "fingerprint": "af3cedc858734284c8115e5f7947adce41a93c9f0dd15242f2450bf1959714aa",
+            "baseline": false
+          }
+        ]
+      }
+    },
+    "TSA-I01": {
+      "good": { "verdict": "Inconclusive", "findings": [] },
+      "bad": {
+        "verdict": "Fail",
+        "findings": [
+          {
+            "ruleId": "TSA-I01",
+            "severity": "error",
+            "message": "Public domain contract exposes a mutable collection type.",
+            "path": "src/domain/user.ts",
+            "line": 1,
+            "column": 38,
+            "fingerprint": "aff0080e72a9548798f9a1e8e72dc43735c6d55a6069be0926b4fb78f10736ed",
+            "baseline": false
+          }
+        ]
+      }
+    },
+    "TSA-I02": {
+      "good": { "verdict": "Inconclusive", "findings": [] },
+      "bad": {
+        "verdict": "Fail",
+        "findings": [
+          {
+            "ruleId": "TSA-I02",
+            "severity": "error",
+            "message": "Mutating operation push is forbidden in domain code.",
+            "path": "src/domain/values.ts",
+            "line": 1,
+            "column": 67,
+            "fingerprint": "ac5176114922eb9b50db9f6f20218151ef65b6fc4c729566fb5e134104e2a630",
+            "baseline": false
+          }
+        ]
+      }
+    },
+    "TSA-E01": {
+      "good": { "verdict": "Inconclusive", "findings": [] },
+      "bad": {
+        "verdict": "Fail",
+        "findings": [
+          {
+            "ruleId": "TSA-E01",
+            "severity": "error",
+            "message": "Direct effect console.log is forbidden in domain code.",
+            "path": "src/domain/decision.ts",
+            "line": 2,
+            "column": 3,
+            "fingerprint": "78662542951bf911489b086c743c539d5740def920e8c6e6b91e2bd6ebb95513",
+            "baseline": false
+          }
+        ]
+      }
+    },
+    "TSA-E02": {
+      "good": { "verdict": "Inconclusive", "findings": [] },
+      "bad": {
+        "verdict": "Fail",
+        "findings": [
+          {
+            "ruleId": "TSA-E02",
+            "severity": "error",
+            "message": "Domain module imports a configured adapter/boundary module.",
+            "path": "src/domain/decision.ts",
+            "line": 1,
+            "column": 1,
+            "fingerprint": "0cf40a69a093d68374395617b98389666b89cd5e932f2baa5774184ef9763ad6",
+            "baseline": false
+          }
+        ]
+      }
+    },
+    "TSA-S01": {
+      "good": { "verdict": "Inconclusive", "findings": [] },
+      "bad": {
+        "verdict": "Fail",
+        "findings": [
+          {
+            "ruleId": "TSA-S01",
+            "severity": "error",
+            "message": "Transport type UserDto is used in domain code without an explicit decoding boundary.",
+            "path": "src/domain/user.ts",
+            "line": 2,
+            "column": 20,
+            "fingerprint": "764b0a7977f1e232c32a91fae02d3f59a7484e79113deab51e00752a554c8d3e",
+            "baseline": false
+          }
+        ]
+      }
+    }
+  }
+}

@@ -1,11 +1,24 @@
 import { existsSync, readFileSync } from 'node:fs';
-import { dirname, relative, resolve } from 'node:path';
+import { dirname, resolve } from 'node:path';
 import ts from 'typescript';
 import { canonicalJson, sha256 } from './canonical.js';
-import type { AnalysisResult, Finding, Policy, ProjectConfigEvidence, Severity } from './model.js';
+import { assertNoDuplicateJsonMembers } from './json.js';
+import {
+  portableCompilerOptions,
+  portablePath,
+  redactRoot,
+  workspaceEvidence
+} from './identity.js';
+import type {
+  AnalysisResult,
+  Finding,
+  ProjectConfigEvidence,
+  ProjectIdentityEvidence,
+  Severity
+} from './model.js';
+import { decodePolicy } from './policy.js';
 import type { ResolvedScope } from './scope.js';
 
-const normalized = (path: string): string => path.replaceAll('\\', '/');
 const compareFindings = (left: Finding, right: Finding): number =>
   left.path.localeCompare(right.path) ||
   left.line - right.line ||
@@ -139,6 +152,8 @@ interface ProgramLoad {
   readonly program: ts.Program | null;
   readonly errors: readonly string[];
   readonly projectConfig: ProjectConfigEvidence;
+  readonly projectIdentity: ProjectIdentityEvidence;
+  readonly legacyCompilerOptionsDigest: string | null;
 }
 
 const emptyProjectConfig = (): ProjectConfigEvidence => ({
@@ -147,38 +162,79 @@ const emptyProjectConfig = (): ProjectConfigEvidence => ({
   complete: false
 });
 
-const projectConfigEvidence = (
+const emptyProjectIdentity = (root: string): ProjectIdentityEvidence => ({
+  references: [],
+  effectiveCompilerOptions: null,
+  workspace: workspaceEvidence(root)
+});
+
+const projectEvidence = (
   root: string,
   config: string,
   configSource: ts.TsConfigSourceFile,
   parsed: ts.ParsedCommandLine
-): ProjectConfigEvidence => {
+): {
+  readonly projectConfig: ProjectConfigEvidence;
+  readonly projectIdentity: ProjectIdentityEvidence;
+  readonly legacyCompilerOptionsDigest: string | null;
+} => {
   const paths = [
     resolve(config),
     ...(configSource.extendedSourceFiles ?? []).map((path) => resolve(path))
   ].filter((path, index, all) => all.indexOf(path) === index);
   const chain = paths.map((path) => {
     try {
-      return {
-        path: normalized(relative(root, path)),
-        digest: sha256(readFileSync(path))
-      };
-    } catch {
-      return { path: normalized(relative(root, path)), digest: null };
+      const raw = readFileSync(path);
+      assertNoDuplicateJsonMembers(raw.toString('utf8'), 'project configuration');
+      return { path: portablePath(root, path), digest: sha256(raw) };
+    } catch (error) {
+      if (
+        existsSync(path) &&
+        error instanceof Error &&
+        error.message.includes('duplicate member')
+      ) {
+        throw error;
+      }
+      return { path: portablePath(root, path), digest: null };
     }
   });
   const complete = parsed.errors.length === 0 && chain.every((config) => config.digest !== null);
+  const effectiveCompilerOptions = complete ? portableCompilerOptions(root, parsed.options) : null;
+  const references: ProjectIdentityEvidence['references'] = (parsed.projectReferences ?? []).map(
+    (reference) => {
+      const configPath = ts.resolveProjectReferencePath(reference);
+      const exists = existsSync(configPath);
+      const raw = exists ? readFileSync(configPath) : null;
+      if (raw !== null) assertNoDuplicateJsonMembers(raw.toString('utf8'), 'project configuration');
+      return {
+        path: portablePath(root, reference.path),
+        configPath: portablePath(root, configPath),
+        digest: raw === null ? null : sha256(raw),
+        status: exists ? 'resolved' : 'missing'
+      };
+    }
+  );
   return {
-    chain,
-    effectiveCompilerOptionsDigest: complete ? sha256(canonicalJson(parsed.options)) : null,
-    complete
+    projectConfig: {
+      chain,
+      effectiveCompilerOptionsDigest: complete
+        ? sha256(canonicalJson(effectiveCompilerOptions))
+        : null,
+      complete
+    },
+    projectIdentity: { references, effectiveCompilerOptions, workspace: workspaceEvidence(root) },
+    legacyCompilerOptionsDigest: complete ? sha256(canonicalJson(parsed.options)) : null
   };
 };
 
 const loadProgram = (root: string): ProgramLoad => {
   const config = ts.findConfigFile(root, (path) => ts.sys.fileExists(path), 'tsconfig.json');
-  if (config === undefined) throw new Error(`No tsconfig.json found from ${root}`);
-  const configRead = ts.readConfigFile(config, (path) => ts.sys.readFile(path));
+  if (config === undefined) throw new Error('No tsconfig.json found from the requested project.');
+  const configRead = ts.readConfigFile(config, (path) => {
+    const text = ts.sys.readFile(path);
+    if (text !== undefined) assertNoDuplicateJsonMembers(text, 'project configuration');
+    return text;
+  });
   if (configRead.error !== undefined)
     throw new Error(ts.flattenDiagnosticMessageText(configRead.error.messageText, '\n'));
   const configSource = ts.readJsonConfigFile(config, (path) => ts.sys.readFile(path));
@@ -192,25 +248,56 @@ const loadProgram = (root: string): ProgramLoad => {
   const errors = parsed.errors.map((diagnostic) =>
     ts.flattenDiagnosticMessageText(diagnostic.messageText, '\n')
   );
-  const projectConfig = projectConfigEvidence(root, config, configSource, parsed);
-  if (errors.length > 0) return { program: null, errors, projectConfig };
-  const program = ts.createProgram({ rootNames: parsed.fileNames, options: parsed.options });
+  const { projectConfig, projectIdentity, legacyCompilerOptionsDigest } = projectEvidence(
+    root,
+    config,
+    configSource,
+    parsed
+  );
+  if (errors.length > 0)
+    return { program: null, errors, projectConfig, projectIdentity, legacyCompilerOptionsDigest };
+  const program = ts.createProgram({
+    rootNames: parsed.fileNames,
+    options: parsed.options,
+    ...(parsed.projectReferences === undefined
+      ? {}
+      : { projectReferences: parsed.projectReferences })
+  });
   return {
     program,
     errors,
-    projectConfig
+    projectConfig,
+    projectIdentity,
+    legacyCompilerOptionsDigest
   };
 };
 
-export const analyze = (root: string, policy: Policy, scope: ResolvedScope): AnalysisResult => {
+export const analyze = (
+  root: string,
+  policyInput: unknown,
+  scope: ResolvedScope
+): AnalysisResult => {
+  const policy = decodePolicy(policyInput);
   const findings: Finding[] = [];
   const toolFailures: string[] = [];
   let program: ts.Program;
   let projectConfig: ProjectConfigEvidence;
+  let projectIdentity: ProjectIdentityEvidence;
+  let legacyCompilerOptionsDigest: string | null;
+  let knownPaths: readonly string[] = [];
   try {
     const loaded = loadProgram(root);
     projectConfig = loaded.projectConfig;
-    toolFailures.push(...loaded.errors);
+    projectIdentity = loaded.projectIdentity;
+    legacyCompilerOptionsDigest = loaded.legacyCompilerOptionsDigest;
+    knownPaths = [
+      ...projectConfig.chain.map((entry) => resolve(root, entry.path)),
+      ...projectIdentity.references.flatMap((reference) => [
+        resolve(root, reference.path),
+        resolve(root, reference.configPath)
+      ])
+    ];
+    toolFailures.push(...loaded.errors.map((error) => redactRoot(root, error, knownPaths)));
     if (loaded.program === null) {
       return {
         findings: [],
@@ -220,6 +307,8 @@ export const analyze = (root: string, policy: Policy, scope: ResolvedScope): Ana
           complete: false
         },
         projectConfig,
+        projectIdentity,
+        legacyCompilerOptionsDigest,
         analysisLimitations: ['The TypeScript project configuration could not be loaded.'],
         toolFailures
       };
@@ -230,8 +319,10 @@ export const analyze = (root: string, policy: Policy, scope: ResolvedScope): Ana
       findings: [],
       scope: scope.evidence,
       projectConfig: emptyProjectConfig(),
+      projectIdentity: emptyProjectIdentity(root),
+      legacyCompilerOptionsDigest: null,
       analysisLimitations: ['The TypeScript project could not be loaded.'],
-      toolFailures: [error instanceof Error ? error.message : String(error)]
+      toolFailures: [redactRoot(root, error instanceof Error ? error.message : String(error))]
     };
   }
   const checker = program.getTypeChecker();
@@ -244,7 +335,7 @@ export const analyze = (root: string, policy: Policy, scope: ResolvedScope): Ana
     message: string
   ): void => {
     const location = sourceFile.getLineAndCharacterOfPosition(position);
-    const path = normalized(relative(root, sourceFile.fileName));
+    const path = portablePath(root, sourceFile.fileName);
     const fingerprint = sha256(
       `${ruleId}\u0000${path}\u0000${location.line + 1}\u0000${location.character + 1}\u0000${message}`
     );
@@ -279,19 +370,22 @@ export const analyze = (root: string, policy: Policy, scope: ResolvedScope): Ana
     unloadedPaths,
     complete: scope.evidence.complete && unloadedPaths.length === 0
   };
-  if (unloadedPaths.length > 0) {
-    toolFailures.push(
-      `Scoped source file(s) were not loaded by tsconfig: ${unloadedPaths.join(', ')}`
-    );
-  }
   const diagnosticText = (sourceFile: ts.SourceFile, diagnostic: ts.Diagnostic): string =>
-    `${normalized(relative(root, sourceFile.fileName))}: TS${diagnostic.code} ${ts.flattenDiagnosticMessageText(diagnostic.messageText, '\n')}`;
+    redactRoot(
+      root,
+      `${portablePath(root, sourceFile.fileName)}: TS${diagnostic.code} ${ts.flattenDiagnosticMessageText(diagnostic.messageText, '\n')}`,
+      knownPaths
+    );
   for (const diagnostic of [
     ...program.getOptionsDiagnostics(),
     ...program.getGlobalDiagnostics()
   ]) {
     toolFailures.push(
-      `TypeScript project diagnostic: TS${diagnostic.code} ${ts.flattenDiagnosticMessageText(diagnostic.messageText, '\n')}`
+      redactRoot(
+        root,
+        `TypeScript project diagnostic: TS${diagnostic.code} ${ts.flattenDiagnosticMessageText(diagnostic.messageText, '\n')}`,
+        knownPaths
+      )
     );
   }
   for (const sourceFile of program.getSourceFiles()) {
@@ -656,6 +750,8 @@ export const analyze = (root: string, policy: Policy, scope: ResolvedScope): Ana
     findings: deduplicated.sort(compareFindings),
     scope: analysisScope,
     projectConfig,
+    projectIdentity,
+    legacyCompilerOptionsDigest,
     analysisLimitations: [
       'Static observations are limited to selected TypeScript/TSX files and configured rules.',
       'Readonly evidence is compile-time surface evidence, not deep runtime immutability.',
@@ -663,24 +759,4 @@ export const analyze = (root: string, policy: Policy, scope: ResolvedScope): Ana
     ],
     toolFailures
   };
-};
-
-export const sourceContentDigest = (root: string, paths: readonly string[]): string =>
-  sha256(
-    paths
-      .slice()
-      .sort((left, right) => left.localeCompare(right))
-      .map((path) => `${path}\u0000${readFileSync(resolve(root, path), 'utf8')}`)
-      .join('\u0000')
-  );
-
-export const packageLockDigest = (root: string): string | null => {
-  let directory = resolve(root);
-  for (;;) {
-    const lock = resolve(directory, 'package-lock.json');
-    if (existsSync(lock)) return sha256(readFileSync(lock));
-    const parent = dirname(directory);
-    if (parent === directory) return null;
-    directory = parent;
-  }
 };

@@ -1,0 +1,20 @@
+{
+  "schemaVersion": "ts-assay-policy/0.1",
+  "profile": "new",
+  "domainGlobs": ["src/model.ts"],
+  "boundaryGlobs": ["src/canonical.ts", "src/catalog.ts"],
+  "excludedGlobs": ["artifacts/**", "dist/**", "node_modules/**"],
+  "requiredCommands": [
+    "npm run typecheck",
+    "npm test",
+    "npm run test:playground",
+    "npm run test:lifecycle"
+  ],
+  "escapeHatches": {
+    "assertions": "allow-with-receipt",
+    "nonNullAssertions": "forbid",
+    "directives": "forbid"
+  },
+  "discriminantFields": ["kind", "type"],
+  "transportTypeNames": []
+}

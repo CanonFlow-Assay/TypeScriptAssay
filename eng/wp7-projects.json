@@ -1,0 +1,84 @@
+[
+  {
+    "name": "ux",
+    "path": "CanonFlow-Assay/UXAssay",
+    "commit": "87989ccac400e836d514d2e2f638a9811d1e6d5a",
+    "tree": "ee9e8d583ef9d789d1c8e3a58444050c5023f377",
+    "tests": ["dist/tests/ux-assay.test.js"],
+    "testCount": 5,
+    "scopeSize": 10,
+    "namesSha256": "10e61e517a79f9e9f41e29b1b068c35789e30ba3880dbcb375bc397c2dc23ced",
+    "replay": {
+      "sourceDigest": "163c4a0a2ec488d5a886084da081328bc15ba3f8d5f9a4c1f61adbe67c48387d",
+      "findingsDigest": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+      "verdict": "Pass",
+      "count": 0
+    }
+  },
+  {
+    "name": "design",
+    "path": "CanonFlow-Engineering/canonflow-design",
+    "commit": "3b1c3d10363a46cbb3c717f3bf798c4f608d1631",
+    "tree": "e5ffcc9f67517794034e28d5925da92f480c403a",
+    "tests": [
+      ".build/tests/theme.test.js",
+      ".build/tests/reference.test.js",
+      ".build/tests/a2ui-brief.test.js"
+    ],
+    "testCount": 5,
+    "scopeSize": 10,
+    "namesSha256": "33c1d0e4caa58b976ffe48f836c9a6751f29b18419e7e1cb537c0b40bcc40000",
+    "replay": {
+      "sourceDigest": "2a8f7528162243ea34278a6f2add1dc89a8deacbc983215c3704206dd16eadac",
+      "findingsDigest": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+      "verdict": "Pass",
+      "count": 0
+    }
+  },
+  {
+    "name": "ste",
+    "path": "CanonFlow-Assay/STEAssay",
+    "commit": "32ba36c2341db65b118779bbcb6d59cbb50fafdc",
+    "tree": "4146c146f9f9698be5f8d6e92e5b00ce3e7cab98",
+    "tests": [
+      "dist/tests/assay.test.js",
+      "dist/tests/playground.test.js",
+      "dist/tests/investigation.test.js",
+      "dist/tests/freshness.test.js"
+    ],
+    "testCount": 74,
+    "scopeSize": 20,
+    "policy": {
+      "schemaVersion": "ts-assay-policy/0.2",
+      "profile": "new",
+      "domainGlobs": ["src/core/analyzer.ts", "src/model.ts", "src/rules.ts"],
+      "boundaryGlobs": [
+        "src/analyzer.ts",
+        "src/canonical.ts",
+        "src/catalog.ts",
+        "src/cli.ts",
+        "src/evidence.ts",
+        "src/policy.ts",
+        "src/scope.ts",
+        "playground/*.ts",
+        "playwright.config.ts",
+        "tests/**/*.ts"
+      ],
+      "excludedGlobs": ["native/**", "artifacts/**", "dist/**", "node_modules/**"],
+      "escapeHatches": {
+        "assertions": "forbid",
+        "nonNullAssertions": "forbid",
+        "directives": "forbid"
+      },
+      "discriminantFields": ["kind", "type"],
+      "transportTypeNames": []
+    },
+    "namesSha256": "9d3c5fc8798f20c71e8a05ec29083915ee86618484297d5425170f81c75172d7",
+    "replay": {
+      "sourceDigest": "35df48eb9ccefa97d45c1636499b4429e1f99e7bc0b5b52a381043962886eeaf",
+      "findingsDigest": "3e96b880cd334566027888b6a9c76d966603e9afbafa82611220080a6f2200ed",
+      "verdict": "Fail",
+      "count": 57
+    }
+  }
+]

@@ -33,12 +33,13 @@ export interface EscapeHatchPolicy {
 }
 
 export interface Policy {
-  readonly schemaVersion: 'ts-assay-policy/0.1';
+  readonly schemaVersion: 'ts-assay-policy/0.1' | 'ts-assay-policy/0.2';
   readonly profile: Profile;
   readonly domainGlobs: readonly string[];
   readonly boundaryGlobs: readonly string[];
   readonly excludedGlobs: readonly string[];
-  readonly requiredCommands: readonly string[];
+  readonly generatedGlobs: readonly string[];
+  readonly requiredCommands: readonly import('./commands.js').Declaration[];
   readonly escapeHatches: EscapeHatchPolicy;
   readonly discriminantFields: readonly string[];
   readonly transportTypeNames: readonly string[];
@@ -66,9 +67,72 @@ export interface ProjectConfigEvidence {
   readonly complete: boolean;
 }
 
+export type SourceDisposition =
+  | 'analyzed'
+  | 'unloaded'
+  | 'excluded'
+  | 'generated'
+  | 'symlink'
+  | 'unsupported';
+
+export interface SourceFileEvidence {
+  readonly path: string;
+  readonly digest: string | null;
+  readonly byteLength: number | null;
+  readonly disposition: SourceDisposition;
+}
+
+export interface PolicyIdentityEvidence {
+  readonly path: string;
+  readonly raw: string;
+  readonly rawDigest: string;
+  readonly normalized: Policy;
+  readonly normalizedDigest: string;
+}
+
+export interface LockFileEvidence {
+  readonly path: string;
+  readonly kind: 'package-lock' | 'npm-shrinkwrap';
+  readonly digest: string;
+}
+
+export interface ProjectReferenceEvidence {
+  readonly path: string;
+  readonly configPath: string;
+  readonly digest: string | null;
+  readonly status: 'resolved' | 'missing';
+}
+
+export interface WorkspaceEvidence {
+  readonly kind: 'single-project' | 'npm' | 'yarn' | 'pnpm';
+  readonly path: string | null;
+  readonly digest: string | null;
+  readonly supported: boolean;
+}
+
+export interface ProjectIdentityEvidence {
+  readonly references: readonly ProjectReferenceEvidence[];
+  readonly effectiveCompilerOptions: Readonly<Record<string, unknown>> | null;
+  readonly workspace: WorkspaceEvidence;
+}
+
+export interface IdentityEvidence {
+  readonly schemaVersion: 'ts-assay-identity/0.1';
+  readonly sources: readonly SourceFileEvidence[];
+  readonly sourceDigest: string;
+  readonly policy: PolicyIdentityEvidence;
+  readonly locks: readonly LockFileEvidence[];
+  readonly primaryLock: string | null;
+  readonly project: ProjectIdentityEvidence;
+  readonly gaps: readonly string[];
+  readonly complete: boolean;
+  readonly digest: string;
+}
+
 export interface CommandEvidence {
   readonly command: string;
-  readonly status: 'passed' | 'failed' | 'not-run' | 'tool-failure';
+  readonly status: 'passed' | 'failed' | 'not-run' | 'tool-failure' | 'incomplete';
+  readonly execution?: import('./command-evidence.js').Execution;
   readonly exitCode: number | null;
   readonly outputDigest: string | null;
 }
@@ -77,12 +141,23 @@ export interface AnalysisResult {
   readonly findings: readonly Finding[];
   readonly scope: ScopeEvidence;
   readonly projectConfig: ProjectConfigEvidence;
+  readonly projectIdentity: ProjectIdentityEvidence;
+  readonly legacyCompilerOptionsDigest: string | null;
   readonly analysisLimitations: readonly string[];
   readonly toolFailures: readonly string[];
 }
 
+export interface DecisionInputs {
+  readonly analysisCancelled?: true;
+  readonly expectedCommands: readonly string[];
+  readonly inputsFresh: boolean;
+  readonly toolFailures: readonly string[];
+}
+
 export interface Receipt {
-  readonly schemaVersion: 'ts-assay-receipt/0.1';
+  readonly schemaVersion: 'ts-assay-receipt/0.3' | 'ts-assay-receipt/0.4';
+  readonly identity: IdentityEvidence | null;
+  readonly decisionInputs: DecisionInputs;
   readonly mode: 'scan' | 'verify';
   readonly generatedAt: string;
   readonly candidate: {
@@ -108,6 +183,18 @@ export interface Receipt {
   readonly authorityLimitations: readonly string[];
   readonly artifacts: { readonly sarifDigest: string | null };
 }
+
+export interface LegacyReceipt
+  extends Omit<Receipt, 'schemaVersion' | 'decisionInputs' | 'projectConfig' | 'identity'> {
+  readonly schemaVersion: 'ts-assay-receipt/0.1';
+  readonly projectConfig?: ProjectConfigEvidence;
+}
+
+export interface Version2Receipt extends Omit<Receipt, 'schemaVersion' | 'identity'> {
+  readonly schemaVersion: 'ts-assay-receipt/0.2';
+}
+
+export type RecordedReceipt = Receipt | Version2Receipt | LegacyReceipt;
 
 export interface Rule {
   readonly id: string;

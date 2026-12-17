@@ -1,0 +1,172 @@
+{
+  "artifacts": {
+    "sarifDigest": "a246adb95c5960f648080053fdf52ebdde0c5b4f8e069de8463305fdc7533130"
+  },
+  "authoritative": true,
+  "authorityLimitations": [
+    "Static observations are limited to selected TypeScript/TSX files and configured rules.",
+    "Readonly evidence is compile-time surface evidence, not deep runtime immutability.",
+    "No finding set proves business correctness, runtime validation completeness, security, or purity."
+  ],
+  "candidate": {
+    "revision": null,
+    "sourceContentDigest": "71c6f89d9ad80f9d6d344ef37fb14362a810a3bf64403db40643717234dbb321"
+  },
+  "decisionInputs": {
+    "expectedCommands": [
+      "node eng/test.mjs"
+    ],
+    "inputsFresh": true,
+    "toolFailures": []
+  },
+  "findings": [],
+  "findingsDigest": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+  "generatedAt": "2026-12-14T00:00:00.000Z",
+  "identity": {
+    "complete": true,
+    "digest": "5ecb4531d70cdadbc930d80850334ea32aacf6ae5ae2888a90b618cc7d8307d5",
+    "gaps": [],
+    "locks": [
+      {
+        "digest": "7d6a99b44c0519920e5422a50cf74118ea713acd12f7106e1dd6089f555d18e3",
+        "kind": "package-lock",
+        "path": "package-lock.json"
+      }
+    ],
+    "policy": {
+      "normalized": {
+        "baseline": [],
+        "boundaryGlobs": [
+          "src/adapters/**/*.ts"
+        ],
+        "discriminantFields": [
+          "kind"
+        ],
+        "domainGlobs": [
+          "src/domain/**/*.ts"
+        ],
+        "escapeHatches": {
+          "assertions": "forbid",
+          "directives": "forbid",
+          "nonNullAssertions": "forbid"
+        },
+        "excludedGlobs": [
+          "build/**"
+        ],
+        "generatedGlobs": [],
+        "profile": "new",
+        "requiredCommands": [
+          "node eng/test.mjs"
+        ],
+        "schemaVersion": "ts-assay-policy/0.1",
+        "transportTypeNames": []
+      },
+      "normalizedDigest": "50c5520f504c1979194c22a9b6d54c64759757e9f4900920ec4b300d736fb7fd",
+      "path": ".tsassay.json",
+      "raw": "{\n  \"schemaVersion\": \"ts-assay-policy/0.1\",\n  \"profile\": \"new\",\n  \"domainGlobs\": [\"src/domain/**/*.ts\"],\n  \"boundaryGlobs\": [\"src/adapters/**/*.ts\"],\n  \"excludedGlobs\": [\"build/**\"],\n  \"requiredCommands\": [\"node eng/test.mjs\"],\n  \"escapeHatches\": {\n    \"assertions\": \"forbid\",\n    \"nonNullAssertions\": \"forbid\",\n    \"directives\": \"forbid\"\n  },\n  \"discriminantFields\": [\"kind\"],\n  \"transportTypeNames\": []\n}\n",
+      "rawDigest": "bf13c130655d587cfaaa2dbe9648d928057de7796b4afb1dd6dec55f2e8485f4"
+    },
+    "primaryLock": "package-lock.json",
+    "project": {
+      "effectiveCompilerOptions": {
+        "exactOptionalPropertyTypes": true,
+        "module": 199,
+        "moduleResolution": 99,
+        "noEmitOnError": true,
+        "noFallthroughCasesInSwitch": true,
+        "noUncheckedIndexedAccess": true,
+        "outDir": "build",
+        "rootDir": "src",
+        "skipLibCheck": true,
+        "strict": true,
+        "target": 9,
+        "types": [],
+        "useUnknownInCatchVariables": true
+      },
+      "references": [],
+      "workspace": {
+        "digest": "432ef067f29740a175ccbc133bb7a6b50e2f6cdca8a9155f335d5fd5c1e8806e",
+        "kind": "single-project",
+        "path": "package.json",
+        "supported": true
+      }
+    },
+    "schemaVersion": "ts-assay-identity/0.1",
+    "sourceDigest": "3d4500f40f90f416d62b52108ebe641e5d67bd989952790a9013bef6759ff2f5",
+    "sources": [
+      {
+        "byteLength": 1506,
+        "digest": "80fa869743a068f0f3d8ed75e53b7dab2247e5e022b2c5a7366cf25056e6c72b",
+        "disposition": "analyzed",
+        "path": "src/adapters/decode.ts"
+      },
+      {
+        "byteLength": 1097,
+        "digest": "ef5d630f753ba78a5098c52623d3d22796d3ec38ef340d04ae46c7a9cefcb673",
+        "disposition": "analyzed",
+        "path": "src/adapters/stock-client.ts"
+      },
+      {
+        "byteLength": 762,
+        "digest": "b84b5c2f44f75271cf51f2f19d9ffea9cc5c34bb9241b10a1fc258bf826bab00",
+        "disposition": "analyzed",
+        "path": "src/domain/reservation.ts"
+      }
+    ]
+  },
+  "mode": "verify",
+  "packageLockDigest": "7d6a99b44c0519920e5422a50cf74118ea713acd12f7106e1dd6089f555d18e3",
+  "policy": {
+    "digest": "50c5520f504c1979194c22a9b6d54c64759757e9f4900920ec4b300d736fb7fd",
+    "profile": "new"
+  },
+  "projectConfig": {
+    "chain": [
+      {
+        "digest": "313c31aa86e5f0ed74fd1002fe7b9e6419cd60cba781b850301eb180391b6d04",
+        "path": "tsconfig.json"
+      }
+    ],
+    "complete": true,
+    "effectiveCompilerOptionsDigest": "5b9d14a393b8c1399f6c6d9feecf43c5aec3713f84697fd8524131112807bdfd"
+  },
+  "requiredCommands": [
+    {
+      "command": "node eng/test.mjs",
+      "exitCode": 0,
+      "outputDigest": "a84d759c6f8d732e6deb22fa9cf56b85f8c2d5d9ac76a06bd8028424d7f8d660",
+      "status": "passed"
+    }
+  ],
+  "ruleCatalogDigest": "e80317f92de666c51a08e10f8a357c8b1d18abacbf13fd1c39ad7f77d74b475c",
+  "schemaVersion": "ts-assay-receipt/0.3",
+  "scope": {
+    "boundaryPaths": [
+      "src/adapters/decode.ts",
+      "src/adapters/stock-client.ts"
+    ],
+    "complete": true,
+    "domainPaths": [
+      "src/domain/reservation.ts"
+    ],
+    "excludedPaths": [],
+    "scannedPaths": [
+      "src/adapters/decode.ts",
+      "src/adapters/stock-client.ts",
+      "src/domain/reservation.ts"
+    ],
+    "unloadedPaths": [],
+    "unmatchedGlobs": [
+      "build/**"
+    ]
+  },
+  "toolchain": {
+    "cli": "0.1.1",
+    "node": "v20.20.2",
+    "packageManager": "npm 10.8.2",
+    "typescript": "5.7.3"
+  },
+  "verdict": {
+    "kind": "Pass"
+  }
+}

@@ -1,0 +1,533 @@
+{
+  "schemaVersion": "ts-assay-wp4-expectations/0.1",
+  "projects": {
+    "qualification": {
+      "verdict": "Fail",
+      "toolFailures": [],
+      "findings": [
+        {
+          "baseline": false,
+          "column": 29,
+          "fingerprint": "429677001e1ae6b2effbab62c905b7b54b4c22e020353a82fabd3cc9be804288",
+          "line": 3,
+          "message": "Boundary parameter claims a trusted domain type; accept unknown then decode.",
+          "path": "src/boundary/b01.ts",
+          "ruleId": "TSA-B01",
+          "severity": "error"
+        },
+        {
+          "baseline": false,
+          "column": 33,
+          "fingerprint": "89eac87b2d29f33262bea2160b75709604397ce75a249dcb6d142321afd8ee97",
+          "line": 1,
+          "message": "Explicit any is forbidden.",
+          "path": "src/domain/b02.ts",
+          "ruleId": "TSA-B02",
+          "severity": "error"
+        },
+        {
+          "baseline": false,
+          "column": 26,
+          "fingerprint": "7e320b8c632fbeff072ed42832d5ac708f1360a864b19f6cfe62ce1c9e62fc1c",
+          "line": 2,
+          "message": "Implicit any reported by the TypeScript compiler.",
+          "path": "src/domain/b02.ts",
+          "ruleId": "TSA-B02",
+          "severity": "error"
+        },
+        {
+          "baseline": false,
+          "column": 25,
+          "fingerprint": "1b1db1923d0b95a27d6708eb841cedd084daac255bd10330fcf3903910447606",
+          "line": 2,
+          "message": "Type assertion requires explicit soundness-escape policy treatment.",
+          "path": "src/domain/b03.ts",
+          "ruleId": "TSA-B03",
+          "severity": "error"
+        },
+        {
+          "baseline": false,
+          "column": 30,
+          "fingerprint": "3cf8e488626021f57a151cbaaf6c117c1a7c64c97a53d88863191ffee72bdaf3",
+          "line": 3,
+          "message": "Type assertion requires explicit soundness-escape policy treatment.",
+          "path": "src/domain/b03.ts",
+          "ruleId": "TSA-B03",
+          "severity": "error"
+        },
+        {
+          "baseline": false,
+          "column": 24,
+          "fingerprint": "2680371cebef8978d9215c78b00995e7aabbfcad92eba08e266a5ca8f19fab8b",
+          "line": 5,
+          "message": "Non-null assertion requires explicit soundness-escape policy treatment.",
+          "path": "src/domain/b03.ts",
+          "ruleId": "TSA-B03",
+          "severity": "error"
+        },
+        {
+          "baseline": false,
+          "column": 1,
+          "fingerprint": "d365ccdc999da29e00e49700632734c66cafdcd028485971e412449933fc7732",
+          "line": 6,
+          "message": "TypeScript suppression directive requires policy evidence.",
+          "path": "src/domain/b03.ts",
+          "ruleId": "TSA-B03",
+          "severity": "error"
+        },
+        {
+          "baseline": false,
+          "column": 3,
+          "fingerprint": "3ded7fdbba0d62a9106833060c66a5db6a7d1a618dc3d200ab98cdb3a27ad8d3",
+          "line": 2,
+          "message": "Throw is forbidden in configured domain paths.",
+          "path": "src/domain/d01.ts",
+          "ruleId": "TSA-D01",
+          "severity": "error"
+        },
+        {
+          "baseline": false,
+          "column": 11,
+          "fingerprint": "09cb5f527a12a36d1a55c4040a97ecdcd8644aa16ff6b5be6ef214a05e80046d",
+          "line": 6,
+          "message": "Discriminated union is missing kind case(s): error.",
+          "path": "src/domain/d02.ts",
+          "ruleId": "TSA-D02",
+          "severity": "error"
+        },
+        {
+          "baseline": false,
+          "column": 11,
+          "fingerprint": "4d4ba8b83f80beb3e7d6190c5b5dc305bdc9ab174a9283501355a3a3f6174e10",
+          "line": 23,
+          "message": "Discriminated union is missing kind case(s): error, ok.",
+          "path": "src/domain/d02.ts",
+          "ruleId": "TSA-D02",
+          "severity": "error"
+        },
+        {
+          "baseline": false,
+          "column": 79,
+          "fingerprint": "ac9cf24d185aa156c63224bd2d897937c674fb5a3dafbb1218a07b683982e719",
+          "line": 3,
+          "message": "Dynamic indexed access is not refined by a recognized guard.",
+          "path": "src/domain/d03.ts",
+          "ruleId": "TSA-D03",
+          "severity": "error"
+        },
+        {
+          "baseline": false,
+          "column": 28,
+          "fingerprint": "72a4a2e0312f11e9076cbfe00e3402afdc1d1991666ec3b1447bade5efb4718f",
+          "line": 14,
+          "message": "Dynamic indexed access is not refined by a recognized guard.",
+          "path": "src/domain/d03.ts",
+          "ruleId": "TSA-D03",
+          "severity": "error"
+        },
+        {
+          "baseline": false,
+          "column": 10,
+          "fingerprint": "0cb09be62276777e4c66db26af01b2969c2e00df08867cf3aad56cb9ed5e5a5e",
+          "line": 19,
+          "message": "Dynamic indexed access is not refined by a recognized guard.",
+          "path": "src/domain/d03.ts",
+          "ruleId": "TSA-D03",
+          "severity": "error"
+        },
+        {
+          "baseline": false,
+          "column": 1,
+          "fingerprint": "7244646e2a6dabd0282cafd910c4acc1f6db1de30a4df1cf28fbe454d0c1ad56",
+          "line": 1,
+          "message": "Effectful infrastructure module node:fs is forbidden in domain code.",
+          "path": "src/domain/e01.ts",
+          "ruleId": "TSA-E01",
+          "severity": "error"
+        },
+        {
+          "baseline": false,
+          "column": 48,
+          "fingerprint": "6365b697da4fb8dd36713fa69f81470c947d9a1d866fb814ddf9e2d67129b08a",
+          "line": 4,
+          "message": "Direct effect fetch is forbidden in domain code.",
+          "path": "src/domain/e01.ts",
+          "ruleId": "TSA-E01",
+          "severity": "error"
+        },
+        {
+          "baseline": false,
+          "column": 45,
+          "fingerprint": "44af0b75c5487952343c74a1ee24e471f31d965ad0e23d1978735775f8164828",
+          "line": 5,
+          "message": "Direct effect console.log is forbidden in domain code.",
+          "path": "src/domain/e01.ts",
+          "ruleId": "TSA-E01",
+          "severity": "error"
+        },
+        {
+          "baseline": false,
+          "column": 47,
+          "fingerprint": "17c86d7861cbc9bbde78508833af722ffafb151eaa78cb44e054984905596f37",
+          "line": 7,
+          "message": "Direct effect process.cwd is forbidden in domain code.",
+          "path": "src/domain/e01.ts",
+          "ruleId": "TSA-E01",
+          "severity": "error"
+        },
+        {
+          "baseline": false,
+          "column": 59,
+          "fingerprint": "46bb3d60406bf1b534ed630de0d7790d30ac4c682024daf4eef4d82b5faeed6f",
+          "line": 8,
+          "message": "Direct effect setInterval is forbidden in domain code.",
+          "path": "src/domain/e01.ts",
+          "ruleId": "TSA-E01",
+          "severity": "error"
+        },
+        {
+          "baseline": false,
+          "column": 58,
+          "fingerprint": "97c2605acecd89b3d2ed3386303dd9d30ce041611224768bf5a254bb0aad3de0",
+          "line": 9,
+          "message": "Direct effect setTimeout is forbidden in domain code.",
+          "path": "src/domain/e01.ts",
+          "ruleId": "TSA-E01",
+          "severity": "error"
+        },
+        {
+          "baseline": false,
+          "column": 37,
+          "fingerprint": "4c07b72915369b9785701811690575e6e80768e6885066ad55fde62b458b4bf6",
+          "line": 10,
+          "message": "Direct effect Math.random is forbidden in domain code.",
+          "path": "src/domain/e01.ts",
+          "ruleId": "TSA-E01",
+          "severity": "error"
+        },
+        {
+          "baseline": false,
+          "column": 34,
+          "fingerprint": "50e3baeac4c0cc7187999094debfe32d6851847f44a1db042c397a123876e9ae",
+          "line": 11,
+          "message": "Direct effect Date.now is forbidden in domain code.",
+          "path": "src/domain/e01.ts",
+          "ruleId": "TSA-E01",
+          "severity": "error"
+        },
+        {
+          "baseline": false,
+          "column": 60,
+          "fingerprint": "8553762d48f59b089fbfc1d9f5b1e8ec78abc85d5c23f440e01fc27938fbdbd6",
+          "line": 14,
+          "message": "Direct effect fetch is forbidden in domain code.",
+          "path": "src/domain/e01.ts",
+          "ruleId": "TSA-E01",
+          "severity": "error"
+        },
+        {
+          "baseline": false,
+          "column": 1,
+          "fingerprint": "31248002bc373faaa12009ca899a1488b13e81810d73e946b491843b13536169",
+          "line": 1,
+          "message": "Domain module imports a configured adapter/boundary module.",
+          "path": "src/domain/e02.ts",
+          "ruleId": "TSA-E02",
+          "severity": "error"
+        },
+        {
+          "baseline": false,
+          "column": 46,
+          "fingerprint": "548b6659a55c7a953e9d13fd43dddaf0db35b750eec14ef70d907f96e239459e",
+          "line": 1,
+          "message": "Public domain contract exposes a mutable collection type.",
+          "path": "src/domain/i01.ts",
+          "ruleId": "TSA-I01",
+          "severity": "error"
+        },
+        {
+          "baseline": false,
+          "column": 45,
+          "fingerprint": "2c7ad6205f7a80049d688a5a2c9b8fb47ae0e203eb13111c16d01ef07a3fd658",
+          "line": 2,
+          "message": "Public domain contract exposes a mutable collection type.",
+          "path": "src/domain/i01.ts",
+          "ruleId": "TSA-I01",
+          "severity": "error"
+        },
+        {
+          "baseline": false,
+          "column": 45,
+          "fingerprint": "25ae6f87a026bafd46c79474cf37f30527b1c3730baa787f8ac668a55cd2a2ee",
+          "line": 3,
+          "message": "Public domain contract exposes a mutable collection type.",
+          "path": "src/domain/i01.ts",
+          "ruleId": "TSA-I01",
+          "severity": "error"
+        },
+        {
+          "baseline": false,
+          "column": 3,
+          "fingerprint": "f9f09c39b8b422a3c8cccf40c896828eea4daccbb800b6d0686d29e179980086",
+          "line": 5,
+          "message": "Public domain object property is not readonly.",
+          "path": "src/domain/i01.ts",
+          "ruleId": "TSA-I01",
+          "severity": "error"
+        },
+        {
+          "baseline": false,
+          "column": 22,
+          "fingerprint": "7b66c18f4000b8e592e61ca28319e1f7a021f9fc2b2fa98648cce10fe8b2c2db",
+          "line": 6,
+          "message": "Public domain object property is not readonly.",
+          "path": "src/domain/i01.ts",
+          "ruleId": "TSA-I01",
+          "severity": "error"
+        },
+        {
+          "baseline": false,
+          "column": 64,
+          "fingerprint": "2fd9779c766576e937c79b1ff6862cc84a0fde77e45a2da31f4140330918a779",
+          "line": 8,
+          "message": "Public domain object property is not readonly.",
+          "path": "src/domain/i01.ts",
+          "ruleId": "TSA-I01",
+          "severity": "error"
+        },
+        {
+          "baseline": false,
+          "column": 68,
+          "fingerprint": "0e36bbf30f2833bd416ffae20e868e8c73a1394d906b6d795c4ffb9fb174426a",
+          "line": 1,
+          "message": "Mutating operation push is forbidden in domain code.",
+          "path": "src/domain/i02.ts",
+          "ruleId": "TSA-I02",
+          "severity": "error"
+        },
+        {
+          "baseline": false,
+          "column": 3,
+          "fingerprint": "2965d51b69aa0f64e0a7bcb404a3447459fb4ecc3790fe145bc8670f44bda43c",
+          "line": 3,
+          "message": "Mutation through a property or index is forbidden in domain code.",
+          "path": "src/domain/i02.ts",
+          "ruleId": "TSA-I02",
+          "severity": "error"
+        },
+        {
+          "baseline": false,
+          "column": 3,
+          "fingerprint": "d1e56f4aaf4fc869e21eeafead7591d8f750f3f3963d679b3e0e377d8d6bb22e",
+          "line": 6,
+          "message": "Mutation through a property or index is forbidden in domain code.",
+          "path": "src/domain/i02.ts",
+          "ruleId": "TSA-I02",
+          "severity": "error"
+        },
+        {
+          "baseline": false,
+          "column": 60,
+          "fingerprint": "31dc2d73ead1145181c4b9d3d1188dceac0bccf3a86662bd41937c87fd8bbd8c",
+          "line": 18,
+          "message": "Mutating operation push is forbidden in domain code.",
+          "path": "src/domain/i02.ts",
+          "ruleId": "TSA-I02",
+          "severity": "error"
+        },
+        {
+          "baseline": false,
+          "column": 32,
+          "fingerprint": "e41c26cbe3f11f848c5b07bf3b55fe701e8587e3e090ba6b7311571182f61a4a",
+          "line": 13,
+          "message": "Transport type OrderDto is used in domain code without an explicit decoding boundary.",
+          "path": "src/domain/s01.ts",
+          "ruleId": "TSA-S01",
+          "severity": "error"
+        },
+        {
+          "baseline": false,
+          "column": 41,
+          "fingerprint": "a3bd185449d280adc9fdd1f8b555997ef92a59780e7d5ed0b90cd41e6570bf6b",
+          "line": 14,
+          "message": "Transport type OrderDto is used in domain code without an explicit decoding boundary.",
+          "path": "src/domain/s01.ts",
+          "ruleId": "TSA-S01",
+          "severity": "error"
+        }
+      ]
+    },
+    "fulfillment": {
+      "verdict": "Fail",
+      "toolFailures": [],
+      "findings": [
+        {
+          "baseline": false,
+          "column": 11,
+          "fingerprint": "9400515e8032e11b6930f2b2b7c8fd215a42702bc300de52f9d57cec3c1d8478",
+          "line": 6,
+          "message": "Discriminated union is missing kind case(s): delayed.",
+          "path": "src/core/model.ts",
+          "ruleId": "TSA-D02",
+          "severity": "error"
+        },
+        {
+          "baseline": false,
+          "column": 40,
+          "fingerprint": "9bc8a7f7194553d84fbd40f30bcacbea86dbb00b2d528c559898d7b75c53309d",
+          "line": 1,
+          "message": "Explicit any is forbidden.",
+          "path": "src/core/policy.ts",
+          "ruleId": "TSA-B02",
+          "severity": "error"
+        },
+        {
+          "baseline": false,
+          "column": 33,
+          "fingerprint": "9dfc961d90719a3548465ee6de5fcd127a8ec1872f2d701951a502627f874082",
+          "line": 2,
+          "message": "Implicit any reported by the TypeScript compiler.",
+          "path": "src/core/policy.ts",
+          "ruleId": "TSA-B02",
+          "severity": "error"
+        },
+        {
+          "baseline": false,
+          "column": 33,
+          "fingerprint": "a8e86ed6540b9d682b9ef4db00f3f68f2a70bd85711d99a189042828af8d9a88",
+          "line": 6,
+          "message": "Type assertion requires explicit soundness-escape policy treatment.",
+          "path": "src/core/policy.ts",
+          "ruleId": "TSA-B03",
+          "severity": "error"
+        },
+        {
+          "baseline": false,
+          "column": 1,
+          "fingerprint": "412f8a98f6e4354bf2b912cf5a7e49c5036f366bfc41b5d4a5230465ee4e1f55",
+          "line": 7,
+          "message": "TypeScript suppression directive requires policy evidence.",
+          "path": "src/core/policy.ts",
+          "ruleId": "TSA-B03",
+          "severity": "error"
+        },
+        {
+          "baseline": false,
+          "column": 3,
+          "fingerprint": "673078d109032d52710890f4aa04fb25c875678e63afac4aa7960d24c1982ec9",
+          "line": 12,
+          "message": "Throw is forbidden in configured domain paths.",
+          "path": "src/core/policy.ts",
+          "ruleId": "TSA-D01",
+          "severity": "error"
+        },
+        {
+          "baseline": false,
+          "column": 3,
+          "fingerprint": "bea029fe959d924d4d5bfda203473667ab060238707703ea11de06f705336b39",
+          "line": 18,
+          "message": "Dynamic indexed access is not refined by a recognized guard.",
+          "path": "src/core/policy.ts",
+          "ruleId": "TSA-D03",
+          "severity": "error"
+        },
+        {
+          "baseline": false,
+          "column": 31,
+          "fingerprint": "3283096be142851a34925b2bfbfcee167b1dbf7c6b3fd776a56a8e25bcf1ce45",
+          "line": 3,
+          "message": "Boundary parameter claims a trusted domain type; accept unknown then decode.",
+          "path": "src/http/parser.ts",
+          "ruleId": "TSA-B01",
+          "severity": "error"
+        }
+      ]
+    },
+    "registry": {
+      "verdict": "Fail",
+      "toolFailures": [],
+      "findings": [
+        {
+          "baseline": false,
+          "column": 3,
+          "fingerprint": "df2998c1ced81676381a04a1ddd32ba268a66fd4bb60c9dea73ee05df9acfb3e",
+          "line": 5,
+          "message": "Public domain object property is not readonly.",
+          "path": "src/assets/contracts.ts",
+          "ruleId": "TSA-I01",
+          "severity": "error"
+        },
+        {
+          "baseline": false,
+          "column": 21,
+          "fingerprint": "39fc7c0ecb9dd1c574063fc293dd638c82df477db6162bf78f496f25f0322801",
+          "line": 6,
+          "message": "Public domain contract exposes a mutable collection type.",
+          "path": "src/assets/contracts.ts",
+          "ruleId": "TSA-I01",
+          "severity": "error"
+        },
+        {
+          "baseline": false,
+          "column": 40,
+          "fingerprint": "37d14075f1c1e5a2fefac6abbcb54eb0987b7027068268329d88bdf139af5eda",
+          "line": 15,
+          "message": "Transport type AssetDto is used in domain code without an explicit decoding boundary.",
+          "path": "src/assets/contracts.ts",
+          "ruleId": "TSA-S01",
+          "severity": "error"
+        },
+        {
+          "baseline": false,
+          "column": 1,
+          "fingerprint": "a42dec6e3f84c965b2abb6d5c3b6076bb8c954e030ccf53fb65934bd2de201f3",
+          "line": 1,
+          "message": "Domain module imports a configured adapter/boundary module.",
+          "path": "src/assets/operations.ts",
+          "ruleId": "TSA-E02",
+          "severity": "error"
+        },
+        {
+          "baseline": false,
+          "column": 74,
+          "fingerprint": "1d2edfb7461514d62590f3cb1c1518dc8688a2b0339cb289bb34f5a9258750aa",
+          "line": 3,
+          "message": "Mutating operation push is forbidden in domain code.",
+          "path": "src/assets/operations.ts",
+          "ruleId": "TSA-I02",
+          "severity": "error"
+        },
+        {
+          "baseline": false,
+          "column": 3,
+          "fingerprint": "ecb863a082ab03a50e15b99707abf446f0b6df3cd7e98938e2e559872ebde949",
+          "line": 5,
+          "message": "Mutation through a property or index is forbidden in domain code.",
+          "path": "src/assets/operations.ts",
+          "ruleId": "TSA-I02",
+          "severity": "error"
+        },
+        {
+          "baseline": false,
+          "column": 50,
+          "fingerprint": "8ec022f333a834613d6e271720c43c60945d8d854173e679c8a6420f655f25ea",
+          "line": 15,
+          "message": "Direct effect fetch is forbidden in domain code.",
+          "path": "src/assets/operations.ts",
+          "ruleId": "TSA-E01",
+          "severity": "error"
+        },
+        {
+          "baseline": false,
+          "column": 40,
+          "fingerprint": "193fd433c9f5a312eeab2f41f4f8183db3bbd2c98e97fb392f0e9ebd44a50fc1",
+          "line": 16,
+          "message": "Direct effect Math.random is forbidden in domain code.",
+          "path": "src/assets/operations.ts",
+          "ruleId": "TSA-E01",
+          "severity": "error"
+        }
+      ]
+    }
+  }
+}

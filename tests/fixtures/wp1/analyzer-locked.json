@@ -1,0 +1,79 @@
+{
+  "artifacts": {
+    "sarifDigest": "a26d1040c5c4d10fdac0ecc827a601849ac13b1ab0ee84fda3536df5a658c7ea"
+  },
+  "authoritative": false,
+  "authorityLimitations": [
+    "Static observations are limited to selected TypeScript/TSX files and configured rules.",
+    "Readonly evidence is compile-time surface evidence, not deep runtime immutability.",
+    "No finding set proves business correctness, runtime validation completeness, security, or purity.",
+    "Analyzer/project failure: TypeScript project diagnostic: TS2688 Cannot find type definition file for 'ts-assay-intentionally-absent-types'.\n  The file is in the program because:\n    Entry point of type library 'ts-assay-intentionally-absent-types' specified in compilerOptions"
+  ],
+  "candidate": {
+    "revision": null,
+    "sourceContentDigest": "14ceb89895f790df22edfc420ce0281797f884ed2c21e16170752a178dc90f2f"
+  },
+  "findings": [
+    {
+      "baseline": false,
+      "column": 21,
+      "fingerprint": "cf059e6f486d73aba103fff6c277423004a9a9075569c6dd54bf1a1eedaeea43",
+      "line": 1,
+      "message": "Explicit any is forbidden.",
+      "path": "src/domain/value.ts",
+      "ruleId": "TSA-B02",
+      "severity": "error"
+    }
+  ],
+  "findingsDigest": "8635cc1d7e14409955bdfcfa3b90e84f4f360cea0d302d3712b194de24e1fc7d",
+  "generatedAt": "2026-12-13T00:00:00.000Z",
+  "mode": "verify",
+  "packageLockDigest": "55a2c2cc8e0d20fdc1ffb49a48bd143f7e808135e913c86ef1b1c2d2a59a19d4",
+  "policy": {
+    "digest": "018054d2bbf1d4ee62e28b4f7571b02dd21e0530262591e866d82bc58a99dcf9",
+    "profile": "new"
+  },
+  "projectConfig": {
+    "chain": [
+      {
+        "digest": "a81b0d664eb9277bc5c0fe68831a8c19e607db7127819ac7c1edc081bbc8e512",
+        "path": "tsconfig.json"
+      }
+    ],
+    "complete": true,
+    "effectiveCompilerOptionsDigest": "76aaffaac1d85648c88ab8222af8ff71691317d8b08c52a7a11b20efc6816010"
+  },
+  "requiredCommands": [
+    {
+      "command": "node -e \"process.exit(0)\"",
+      "exitCode": 0,
+      "outputDigest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "status": "passed"
+    }
+  ],
+  "ruleCatalogDigest": "e80317f92de666c51a08e10f8a357c8b1d18abacbf13fd1c39ad7f77d74b475c",
+  "schemaVersion": "ts-assay-receipt/0.1",
+  "scope": {
+    "boundaryPaths": [],
+    "complete": true,
+    "domainPaths": [
+      "src/domain/value.ts"
+    ],
+    "excludedPaths": [],
+    "scannedPaths": [
+      "src/domain/value.ts"
+    ],
+    "unloadedPaths": [],
+    "unmatchedGlobs": []
+  },
+  "toolchain": {
+    "cli": "0.1.0",
+    "node": "v20.20.2",
+    "packageManager": "npm 10.8.2",
+    "typescript": "5.7.3"
+  },
+  "verdict": {
+    "error": "TypeScript project diagnostic: TS2688 Cannot find type definition file for 'ts-assay-intentionally-absent-types'.\n  The file is in the program because:\n    Entry point of type library 'ts-assay-intentionally-absent-types' specified in compilerOptions",
+    "kind": "ToolFailure"
+  }
+}

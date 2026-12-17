@@ -16,4 +16,4 @@ All v0.1 rules are admitted and have a good and bad executable fixture under `te
 | TSA-E02 | error    | Domain imports resolving to configured boundary files are reported.                                                             |
 | TSA-S01 | error    | Policy-listed transport/DTO type names referenced in domain code are reported.                                                  |
 
-Use `ts-assay explain <id>` for the machine-readable title, rationale, exact observation boundary, and catalog digest.
+Use `ts-assay explain <id>` for the machine-readable title, rationale, exact observation boundary, and catalog digest. WP4 freezes bounded positive, negative, adversarial, held-out, and mutation cases in [the rule-qualification dossier](handoff/WP4_RULE_QUALIFICATION.md).

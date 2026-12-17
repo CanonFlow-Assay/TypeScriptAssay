@@ -1,0 +1,11 @@
+{
+  "complianceClaim": false,
+  "kind": "ReceiptReadback",
+  "mode": "verify",
+  "projectConfigRecorded": true,
+  "recordedAuthoritative": true,
+  "schemaVersion": "ts-assay-receipt/0.3",
+  "verdict": {
+    "kind": "Pass"
+  }
+}

@@ -6,6 +6,7 @@ import fg from 'fast-glob';
 import ts from 'typescript';
 import type { LoadedPolicy } from './policy.js';
 import { resolveScope } from './scope.js';
+import { applicableLockPaths, workspaceEvidence } from './identity.js';
 interface Identity {
   readonly path: string;
   readonly inode: string | null;
@@ -45,6 +46,7 @@ export const validateArtifactPaths = (
       '**/tsconfig*.json',
       '**/package.json',
       '**/package-lock.json',
+      '**/npm-shrinkwrap.json',
       '**/.tsassay.json'
     ],
     {
@@ -56,15 +58,29 @@ export const validateArtifactPaths = (
     }
   );
   if (loaded) {
+    const scope = resolveScope(loaded.root, loaded.policy);
+    const observedSources = new Set([
+      ...scope.evidence.scannedPaths,
+      ...scope.evidence.excludedPaths,
+      ...scope.generatedPaths,
+      ...scope.symlinkPaths,
+      ...scope.unsupportedPaths
+    ]);
     protectedFiles.push(
       loaded.path,
-      ...resolveScope(loaded.root, loaded.policy).evidence.scannedPaths.map((file) =>
-        resolve(loaded.root, file)
-      )
+      ...applicableLockPaths(loaded.root),
+      ...[...observedSources].map((file) => resolve(loaded.root, file))
     );
+    const workspacePath = workspaceEvidence(loaded.root).path;
+    if (workspacePath !== null) protectedFiles.push(resolve(loaded.root, workspacePath));
     for (const command of loaded.policy.requiredCommands)
-      for (const token of command.match(/(?:[^\s"']+|"[^"]*"|'[^']*')+/g) ?? []) {
-        const file = resolve(loaded.root, token.replace(/^['"]|['"]$/g, ''));
+      for (const token of typeof command !== 'string'
+        ? [command.executable, ...command.args]
+        : (command.match(/(?:[^\s"']+|"[^"]*"|'[^']*')+/g) ?? [])) {
+        const file = resolve(
+          loaded.root,
+          typeof command !== 'string' ? token : token.replace(/^['"]|['"]$/g, '')
+        );
         if (existsSync(file) && statSync(file).isFile()) protectedFiles.push(file);
       }
   }
@@ -73,8 +89,19 @@ export const validateArtifactPaths = (
     protectedFiles.push(config);
     try {
       const source = ts.readJsonConfigFile(config, (file) => ts.sys.readFile(file));
-      ts.parseJsonSourceFileConfigFileContent(source, ts.sys, dirname(config));
-      protectedFiles.push(...(source.extendedSourceFiles ?? []));
+      const parsed = ts.parseJsonSourceFileConfigFileContent(
+        source,
+        ts.sys,
+        dirname(config),
+        undefined,
+        config
+      );
+      protectedFiles.push(
+        ...(source.extendedSourceFiles ?? []),
+        ...(parsed.projectReferences ?? []).map((reference) =>
+          ts.resolveProjectReferencePath(reference)
+        )
+      );
     } catch {
       /* Invalid project evidence is handled by the existing evaluator. */
     }

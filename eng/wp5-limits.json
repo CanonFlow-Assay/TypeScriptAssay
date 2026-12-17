@@ -1,0 +1,13 @@
+{
+  "files": 1280,
+  "bytes": 2097152,
+  "output": 65536,
+  "artifacts": 2097152,
+  "concurrency": 2,
+  "seconds": 20,
+  "cleanupMs": 5000,
+  "mib": 1280,
+  "rssMiB": 1280,
+  "tasks": 80,
+  "commandBytes": 1048576
+}

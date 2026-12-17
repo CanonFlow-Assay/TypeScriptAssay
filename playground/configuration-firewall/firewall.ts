@@ -18,11 +18,15 @@ export type ConfigurationLoad =
 const readOwnString = (
   bag: object,
   key: string
-): { readonly kind: 'present'; readonly value: string } | { readonly kind: 'absent' } | { readonly kind: 'invalid' } => {
+):
+  | { readonly kind: 'present'; readonly value: string }
+  | { readonly kind: 'absent' }
+  | { readonly kind: 'invalid' } => {
   try {
     const descriptor = Object.getOwnPropertyDescriptor(bag, key);
     if (!descriptor) return { kind: 'absent' };
-    if (!('value' in descriptor) || typeof descriptor.value !== 'string') return { kind: 'invalid' };
+    if (!('value' in descriptor) || typeof descriptor.value !== 'string')
+      return { kind: 'invalid' };
     return { kind: 'present', value: descriptor.value };
   } catch {
     return { kind: 'invalid' };

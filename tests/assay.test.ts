@@ -162,7 +162,13 @@ test('canonical JSON and SARIF are deterministic and source ordered', () => {
   const second = evaluate(loaded, 'scan', clock);
   assert.equal(canonicalJson(first.receipt), canonicalJson(second.receipt));
   assert.equal(canonicalJson(first.sarif), canonicalJson(second.sarif));
-  assert.deepEqual(first.sarif, toSarif(loaded.root, first.receipt.findings));
+  assert.deepEqual(
+    first.sarif,
+    toSarif(loaded.root, first.receipt.findings, first.receipt.toolchain.cli, {
+      identity: first.receipt.identity,
+      evidenceGaps: first.receipt.authorityLimitations
+    })
+  );
 });
 
 test('CLI fixture checks emit a passing receipt and a failing receipt', () => {
@@ -282,7 +288,7 @@ test('selected scoped files excluded from tsconfig cannot become an authoritativ
       )}\n`
     );
     const result = evaluate(loadPolicy(path), 'verify', clock).receipt;
-    assert.equal(result.verdict.kind, 'ToolFailure');
+    assert.equal(result.verdict.kind, 'Inconclusive');
     assert.equal(result.authoritative, false);
     assert.deepEqual(result.scope.unloadedPaths, ['src/adapters/http.ts', 'src/domain/user.ts']);
     assert.equal(result.scope.complete, false);
@@ -525,7 +531,9 @@ const runCli = (mode: 'scan' | 'verify', target: string, json?: string, sarif?: 
       mode,
       target,
       ...(json === undefined ? [] : ['--json', json]),
-      ...(sarif === undefined ? [] : ['--sarif', sarif])
+      ...(sarif === undefined ? [] : ['--sarif', sarif]),
+      '--compat',
+      'v0.1'
     ],
     { encoding: 'utf8' }
   );

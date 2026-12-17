@@ -1,0 +1,7 @@
+TypeScriptAssay verify
+verdict: Pass
+authoritative: true
+scope: 3 scanned, 0 excluded
+findings: none
+json: /home/arun/Developer/temp/tsa-wp6-codex-9e2450f.yUzedFK5/evidence/probes/other/verify.json
+sarif: /home/arun/Developer/temp/tsa-wp6-codex-9e2450f.yUzedFK5/evidence/probes/other/verify.sarif

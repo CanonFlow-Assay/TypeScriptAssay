@@ -1,0 +1,72 @@
+{
+  "artifacts": {
+    "sarifDigest": "d3ea519d2968d1183f5549c1a9203c260288eb242895fd9db107803b51212548"
+  },
+  "authoritative": true,
+  "authorityLimitations": [
+    "Static observations are limited to selected TypeScript/TSX files and configured rules.",
+    "Readonly evidence is compile-time surface evidence, not deep runtime immutability.",
+    "No finding set proves business correctness, runtime validation completeness, security, or purity."
+  ],
+  "candidate": {
+    "revision": "9e585c0170bc5dae1c8cbcd2734edbb4212f8b23",
+    "sourceContentDigest": "c43bfa74b7bd30b60eef631c5ea34da6df5fdeb12547b87e8a4df9a9292d4e2d"
+  },
+  "findings": [],
+  "findingsDigest": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+  "generatedAt": "2026-12-13T00:00:00.000Z",
+  "mode": "verify",
+  "packageLockDigest": "55a2c2cc8e0d20fdc1ffb49a48bd143f7e808135e913c86ef1b1c2d2a59a19d4",
+  "policy": {
+    "digest": "00ce1379661837a970e963a673f2644932f918c00855c44003687d168f5add84",
+    "profile": "new"
+  },
+  "projectConfig": {
+    "chain": [
+      {
+        "digest": "6d34ca8d57ac76fec25d8be7b69d96b9184d0e13ef9b5a726ddb82df505d3bf9",
+        "path": "tsconfig.json"
+      }
+    ],
+    "complete": true,
+    "effectiveCompilerOptionsDigest": "a2930c8800da413460a7ee621ab327df3a1b7b7b2b07830e88c24083c8385081"
+  },
+  "requiredCommands": [
+    {
+      "command": "node -e \"process.exit(0)\"",
+      "exitCode": 0,
+      "outputDigest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "status": "passed"
+    }
+  ],
+  "ruleCatalogDigest": "e80317f92de666c51a08e10f8a357c8b1d18abacbf13fd1c39ad7f77d74b475c",
+  "schemaVersion": "ts-assay-receipt/0.1",
+  "scope": {
+    "boundaryPaths": [
+      "src/adapters/decode.ts"
+    ],
+    "complete": true,
+    "domainPaths": [
+      "src/domain/order.ts"
+    ],
+    "excludedPaths": [],
+    "scannedPaths": [
+      "src/adapters/decode.ts",
+      "src/domain/order.ts"
+    ],
+    "unloadedPaths": [],
+    "unmatchedGlobs": [
+      "dist/**",
+      "node_modules/**"
+    ]
+  },
+  "toolchain": {
+    "cli": "0.1.0",
+    "node": "v20.20.2",
+    "packageManager": "npm 10.8.2",
+    "typescript": "5.7.3"
+  },
+  "verdict": {
+    "kind": "Pass"
+  }
+}
