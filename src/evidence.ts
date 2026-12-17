@@ -184,12 +184,10 @@ const prepare = (
       analysis.scope.unloadedPaths,
       analysis.projectConfig.complete,
       referencesComplete,
-      analysis.projectIdentity.workspace
+      analysis.projectIdentity.workspace,
+      beforeLocks.locks
     );
-    const packageLockDigest =
-      beforeLocks.locks.find((lock) => lock.kind === 'package-lock')?.digest ??
-      beforeLocks.locks[0]?.digest ??
-      null;
+    const { packageLockDigest } = beforeLocks;
     const candidate = {
       revision,
       sourceContentDigest: sourceContentDigest(observedSources)

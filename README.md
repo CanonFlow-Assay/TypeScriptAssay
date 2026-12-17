@@ -33,6 +33,7 @@ npm run typecheck
 npm test
 npm run test:wp1
 npm run test:wp2
+npm run test:pnpm
 npm run build
 node dist/src/cli.js doctor examples/clean
 node dist/src/cli.js verify examples/clean --json artifacts/receipt.json --sarif artifacts/report.sarif
@@ -45,6 +46,8 @@ node dist/src/cli.js explain TSA-D02
 `scan`, `verify` and `read` exit `0` for Pass, `1` for Fail, `2` for Inconclusive and `3` for ToolFailure. Producer failures have first priority. Known violations or failed required commands outrank evidence gaps. Only a complete, successful verification can be authoritative.
 
 The default receipt is `ts-assay-receipt/0.3`. It adds per-file source dispositions and digests, raw and normalized policy identity, applicable lock and direct project-reference evidence, portable effective compiler options, and a fail-closed identity binding. Append `--compat v0.1` to select the original wire format and shared exit 2 for Inconclusive and ToolFailure. The reader recognizes v0.1, v0.2 and v0.3 automatically. It checks recorded evidence without rerunning commands or making a new compliance claim. See the [WP1 decision contract](docs/handoff/WP1_RECEIPTS.md) and [WP2 identity contract](docs/handoff/WP2_IDENTITY.md).
+
+Single-project verification accepts `pnpm-lock.yaml` and records its exact byte digest in the default receipt. Use the current receipt format for pnpm. The v0.1 format cannot represent a pnpm lock. Mixing npm and pnpm locks in the nearest lock directory prevents an authoritative result. See [dependency evidence](docs/evidence-model.md) for precedence and workspace limits.
 
 ## Runnable playground
 

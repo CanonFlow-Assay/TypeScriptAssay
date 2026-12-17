@@ -1,33 +1,46 @@
-import { existsSync, realpathSync, statSync, readdirSync } from 'node:fs';
-import { basename, dirname, resolve } from 'node:path';
+import { existsSync, lstatSync, readlinkSync, realpathSync, statSync, readdirSync } from 'node:fs';
+import { dirname, isAbsolute, join, parse, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
 import fg from 'fast-glob';
 import ts from 'typescript';
 import type { LoadedPolicy } from './policy.js';
 import { resolveScope } from './scope.js';
-import { applicableLockPaths, workspaceEvidence } from './identity.js';
+import { lockFiles, workspaceEvidence } from './identity.js';
 interface Identity {
   readonly path: string;
   readonly inode: string | null;
 }
 const sourceRoot = dirname(fileURLToPath(import.meta.url));
 const require = createRequire(import.meta.url);
-const identity = (file: string): Identity => {
-  const absolute = resolve(file);
-  if (existsSync(absolute)) {
-    const stat = statSync(absolute);
-    return { path: realpathSync(absolute), inode: String(stat.dev) + ':' + String(stat.ino) };
+// realpath cannot resolve a dangling link. Follow each link before consuming
+// ".." and retain missing components that mkdir could make visible.
+const identity = (file: string, missing?: Set<string>): Identity => {
+  if (existsSync(file)) {
+    const stat = statSync(file);
+    return { path: realpathSync.native(file), inode: String(stat.dev) + ':' + String(stat.ino) };
   }
-  const tail: string[] = [];
-  let parent = absolute;
-  while (!existsSync(parent)) {
-    tail.unshift(basename(parent));
-    const next = dirname(parent);
-    if (next === parent) break;
-    parent = next;
-  }
-  return { path: resolve(realpathSync(parent), ...tail), inode: null };
+  let links = 0;
+  const walk = (input: string, base: string): string => {
+    const root = parse(input).root;
+    let current = isAbsolute(input) ? root : base;
+    for (const part of input.slice(root.length).split(sep)) {
+      if (!part || part === '.') continue;
+      if (part === '..') {
+        current = dirname(current);
+        continue;
+      }
+      const next = join(current, part);
+      const stat = lstatSync(next, { throwIfNoEntry: false });
+      if (!stat) missing?.add(next);
+      if (stat?.isSymbolicLink()) {
+        if (++links > 40) throw new Error('Symbolic-link loop or too many links in artifact path');
+        current = walk(readlinkSync(next), current);
+      } else current = next;
+    }
+    return current;
+  };
+  return { path: walk(file, process.cwd()), inode: null };
 };
 const aliases = (a: Identity, b: Identity): boolean =>
   a.path === b.path || (a.inode !== null && a.inode === b.inode);
@@ -45,8 +58,7 @@ export const validateArtifactPaths = (
       '**/*.tsx',
       '**/tsconfig*.json',
       '**/package.json',
-      '**/package-lock.json',
-      '**/npm-shrinkwrap.json',
+      ...lockFiles.map(({ name }) => '**/' + name),
       '**/.tsassay.json'
     ],
     {
@@ -68,7 +80,6 @@ export const validateArtifactPaths = (
     ]);
     protectedFiles.push(
       loaded.path,
-      ...applicableLockPaths(loaded.root),
       ...[...observedSources].map((file) => resolve(loaded.root, file))
     );
     const workspacePath = workspaceEvidence(loaded.root).path;
@@ -112,11 +123,25 @@ export const validateArtifactPaths = (
       .map((file) => resolve(sourceRoot, file)),
     require.resolve('typescript')
   );
-  const protectedIdentities = protectedFiles.map(identity),
-    chosen: Identity[] = [];
+  const protectedIdentities = protectedFiles.map((file) => identity(file));
+  const missingLocks = new Set<string>();
+  // Even an absent lock can change the selection if a report creates it.
+  for (let directory = root; ; directory = dirname(directory)) {
+    for (const { name } of lockFiles)
+      protectedIdentities.push(identity(resolve(directory, name), missingLocks));
+    if (directory === dirname(directory)) break;
+  }
+  const chosen: Identity[] = [];
   for (const output of outputs) {
     const current = identity(output);
-    if (protectedIdentities.some((input) => aliases(input, current)))
+    const createdParents = new Set<string>();
+    identity(dirname(resolve(output)), createdParents);
+    if (Array.from(createdParents).some((path) => missingLocks.has(path)))
+      throw new Error('Artifact directory would change dependency lock visibility');
+    if (
+      missingLocks.has(current.path) ||
+      protectedIdentities.some((input) => aliases(input, current))
+    )
       throw new Error('Artifact destination aliases an observed input or evaluator');
     if (chosen.some((previous) => aliases(previous, current)))
       throw new Error('Artifact destinations alias each other');

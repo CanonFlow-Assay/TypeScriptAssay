@@ -17,7 +17,8 @@ export const legacyReceipt = (
     throw new Error('Only v0.3 receipts can be projected to v0.1');
   const { decisionInputs, identity, ...fields } = receipt;
   void decisionInputs;
-  void identity;
+  if (identity?.locks.some((lock) => lock.kind === 'pnpm-lock'))
+    throw new Error('A v0.1 receipt cannot represent pnpm lock identity.');
   const projection = inputs ?? {
     sourceContentDigest: receipt.candidate.sourceContentDigest,
     policyDigest: receipt.policy.digest,

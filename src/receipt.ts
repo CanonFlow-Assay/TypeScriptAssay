@@ -7,6 +7,8 @@ import { parseJson } from './json.js';
 import { decodePolicy } from './policy.js';
 import {
   identityGaps,
+  lockBinding,
+  lockFiles,
   normalizePortablePath,
   sourceContentDigest,
   sourceSetDigest
@@ -296,7 +298,7 @@ const readIdentity = (
     check(normalizePortablePath(path) === path, 'lock path');
     return {
       path,
-      kind: oneOf(lock.kind, 'package-lock', 'npm-shrinkwrap'),
+      kind: oneOf(lock.kind, ...lockFiles.map((file) => file.kind)),
       digest: digest(lock.digest)
     };
   });
@@ -305,10 +307,20 @@ const readIdentity = (
     'lock path'
   );
   const primaryLock = root.primaryLock === null ? null : text(root.primaryLock);
+  const expectedLock = lockBinding(locks);
+  const directory = locks[0]?.path.match(/^(?:\.\.\/)*/)?.[0] ?? '';
+  const expectedFiles = lockFiles.filter((file) => locks.some((lock) => lock.kind === file.kind));
   check(
-    primaryLock === (locks[0]?.path ?? null) &&
-      packageLockDigest ===
-        (locks.find((lock) => lock.kind === 'package-lock')?.digest ?? locks[0]?.digest ?? null),
+    locks.every(
+      (lock, index) =>
+        lock.kind === expectedFiles[index]?.kind &&
+        lock.path === directory + expectedFiles[index]?.name
+    ),
+    'lock path, kind or order'
+  );
+  check(
+    primaryLock === expectedLock.primaryLock &&
+      packageLockDigest === expectedLock.packageLockDigest,
     'lock binding'
   );
 
@@ -375,7 +387,8 @@ const readIdentity = (
     scope.unloadedPaths,
     projectConfig.complete,
     references.every((reference) => reference.status === 'resolved' && reference.digest !== null),
-    workspace
+    workspace,
+    locks
   );
   same(gaps, expectedGaps, 'identity gaps');
   const complete = bool(root.complete);

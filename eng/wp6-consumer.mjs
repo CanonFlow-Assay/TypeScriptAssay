@@ -5,8 +5,8 @@ import { fileIntegrity, sha256 } from './wp6-install.mjs';
 
 // The second archive is the metadata-only forward/rollback fixture.
 const digests = new Map([
-  ['0.2.0', '268d5635fb1b735d636a5993c8740969383ce0248ca7b9306e4fbbd608d6ee6f'],
-  ['0.2.1', '758ff47cf2d9addbb282eef2b0625418903106a086ee6895423d88359e3561fb']
+  ['0.2.0', '68cdb75b44b377232730de08dcaf972efc277e80f5cf57bede45b95d0677c7d0'],
+  ['0.2.1', 'dadea357277c79bb678b84786e994e8a0a0eb1391730df97974d9650e5ba32a1']
 ]);
 const read = (file) => JSON.parse(readFileSync(file, 'utf8'));
 

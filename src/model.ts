@@ -92,7 +92,7 @@ export interface PolicyIdentityEvidence {
 
 export interface LockFileEvidence {
   readonly path: string;
-  readonly kind: 'package-lock' | 'npm-shrinkwrap';
+  readonly kind: 'package-lock' | 'npm-shrinkwrap' | 'pnpm-lock';
   readonly digest: string;
 }
 

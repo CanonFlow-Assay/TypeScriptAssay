@@ -26,6 +26,7 @@ jobs:
       - run: npm run lint
       - run: npm run typecheck
       - run: npm test
+      - run: npm run test:pnpm
       - run: npm run build
       - run: node dist/src/cli.js verify examples/clean --json artifacts/receipt.json --sarif artifacts/report.sarif
       - name: Playground protocol and acceptance tests

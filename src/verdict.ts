@@ -107,7 +107,7 @@ export const decide = (evidence: DecisionEvidence): Decision => {
     ...(!inputsFresh
       ? ['Observed source/policy/configuration/lock inputs changed during execution.']
       : []),
-    ...(mode === 'verify' && evidence.packageLockDigest === null
+    ...(mode === 'verify' && evidence.packageLockDigest === null && !evidence.identity?.locks.length
       ? ['No package-lock.json was available to bind the npm dependency graph.']
       : []),
     ...(mode === 'verify' && expectedCommands.length === 0

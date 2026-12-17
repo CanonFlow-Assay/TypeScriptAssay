@@ -95,14 +95,35 @@ export const captureSources = (
     });
 };
 
-export const applicableLockPaths = (root: string): readonly string[] => {
+// Keep npm's precedence and the historical order of lock records in receipts.
+export const lockFiles: readonly {
+  readonly kind: LockFileEvidence['kind'];
+  readonly name: string;
+}[] = [
+  { kind: 'npm-shrinkwrap', name: 'npm-shrinkwrap.json' },
+  { kind: 'package-lock', name: 'package-lock.json' },
+  { kind: 'pnpm-lock', name: 'pnpm-lock.yaml' }
+];
+
+const competingLocks = (locks: readonly LockFileEvidence[]): boolean =>
+  locks.length > 1 && locks.some((lock) => lock.kind === 'pnpm-lock');
+
+export const lockBinding = (locks: readonly LockFileEvidence[]) => {
+  if (competingLocks(locks)) return { primaryLock: null, packageLockDigest: null };
+  return {
+    primaryLock: locks[0]?.path ?? null,
+    // Existing npm receipts bind package-lock bytes even when shrinkwrap takes precedence.
+    packageLockDigest:
+      locks.find((lock) => lock.kind === 'package-lock')?.digest ?? locks[0]?.digest ?? null
+  };
+};
+
+const applicableLocks = (root: string): readonly Pick<LockFileEvidence, 'path' | 'kind'>[] => {
   let directory = resolve(root);
   for (;;) {
-    const paths = [
-      resolve(directory, 'npm-shrinkwrap.json'),
-      resolve(directory, 'package-lock.json')
-    ];
-    const existing = paths.filter((path) => existsSync(path));
+    const existing = lockFiles
+      .map(({ kind, name }) => ({ kind, path: resolve(directory, name) }))
+      .filter(({ path }) => existsSync(path));
     if (existing.length > 0) return existing;
     const parent = dirname(directory);
     if (parent === directory) return [];
@@ -110,18 +131,14 @@ export const applicableLockPaths = (root: string): readonly string[] => {
   }
 };
 
-export const captureLocks = (
-  root: string
-): { readonly locks: readonly LockFileEvidence[]; readonly primaryLock: string | null } => {
-  const locks = applicableLockPaths(root).map((path) => {
-    const kind: LockFileEvidence['kind'] = path.endsWith('npm-shrinkwrap.json')
-      ? 'npm-shrinkwrap'
-      : 'package-lock';
+export const captureLocks = (root: string) => {
+  const locks = applicableLocks(root).map(({ path, kind }): LockFileEvidence => {
     const raw = readFileSync(path);
-    parseJson(raw, kind);
+    // pnpm identity covers the exact bytes. It makes no claim about YAML semantics.
+    if (kind !== 'pnpm-lock') parseJson(raw, kind);
     return { path: portablePath(root, path), kind, digest: sha256(raw) };
   });
-  return { locks, primaryLock: locks[0]?.path ?? null };
+  return { locks, ...lockBinding(locks) };
 };
 
 export const workspaceEvidence = (root: string): WorkspaceEvidence => {
@@ -245,10 +262,14 @@ export const identityGaps = (
   unloadedPaths: readonly string[],
   projectComplete: boolean,
   referencesComplete: boolean,
-  workspaceInput: unknown
+  workspaceInput: unknown,
+  locks: readonly LockFileEvidence[]
 ): readonly string[] => {
   const workspace = decodeWorkspace(workspaceInput);
   return [
+    ...(competingLocks(locks)
+      ? ['Competing dependency locks prevent a unique npm or pnpm selection.']
+      : []),
     ...(scope.symlinkPaths.length > 0
       ? [`Symbolic-link source files were not followed: ${scope.symlinkPaths.join(', ')}`]
       : []),
