@@ -41,6 +41,8 @@ for (const label of labels) {
     'wp6/summary.json',
     'wp6/commands.json',
     'wp6/lifecycle/qualification.json',
+    'wp6/lifecycle/consumer/package-lock.json',
+    'wp6/lifecycle/commands.json',
     'wp6/archives',
     'wp6/rollback',
     'wp6/logs',
@@ -72,6 +74,7 @@ for (const label of labels) {
   if (label === 'different-verified-source') {
     const scan = JSON.parse(readFileSync(join(rollback, 'initial/scan.json'), 'utf8'));
     const other = JSON.parse(readFileSync(join(alternate, 'verify.json'), 'utf8'));
+    assert.equal(scan.packageLockDigest, fileSha256(join(alternate, 'package-lock.json')));
     assert.equal(scan.packageLockDigest, other.packageLockDigest);
     assert.notEqual(scan.identity.sourceDigest, other.identity.sourceDigest);
     for (const [extension, key] of [
@@ -179,6 +182,10 @@ for (const label of labels) {
     timeout: 30000
   });
   assert.ifError(result.error);
+  assert.equal(result.signal, null, label);
+  assert.equal(result.status, label === 'unchanged' ? 0 : 1, label);
+  if (label === 'different-verified-source')
+    assert.match(result.stderr, /Unexpected consumer sources/);
   const record = {
     label,
     exit: result.status,

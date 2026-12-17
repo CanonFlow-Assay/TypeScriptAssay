@@ -14,6 +14,7 @@ import {
 import { tmpdir } from 'node:os';
 import { dirname, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { stageConsumer, checkConsumer } from './wp6-consumer.mjs';
 import { gunzipSync } from 'node:zlib';
 import { inspectArchive } from './wp6-archive.mjs';
 import {
@@ -126,7 +127,7 @@ function producer(label, variantVersion = null) {
   return {
     label,
     directory,
-    version: variantVersion ?? '0.1.1',
+    version: variantVersion ?? '0.2.0',
     archive,
     filename: result.filename,
     integrity: result.integrity,
@@ -204,7 +205,7 @@ try {
 
   const first = producer('first');
   const second = producer("second buyer's much longer root");
-  const forward = producer('forward-metadata-fixture', '0.1.2');
+  const forward = producer('forward-metadata-fixture', '0.2.1');
   assert.ok(
     readFileSync(first.archive).equals(readFileSync(second.archive)),
     'Raw packages differ across roots'
@@ -242,12 +243,9 @@ try {
       lock,
       expectedLockSha256: currentLock
     });
-    command(
-      stage + '-install',
-      'npm',
-      ['install', '--offline', '--ignore-scripts', './vendor/' + packageInfo.filename],
-      consumer
-    );
+    stageConsumer(consumer, packageInfo.version);
+    command(stage + '-install', 'npm', ['ci', '--offline', '--ignore-scripts'], consumer);
+    currentLock = checkConsumer(consumer, packageInfo.version);
     const installed = verifyInstalled(consumer, vendorArchive, packageInfo.version);
     const lockEvidence = JSON.parse(readFileSync(lock, 'utf8'));
     assert.equal(
@@ -258,7 +256,6 @@ try {
       lockEvidence.packages['node_modules/typescript-assay'].integrity,
       fileIntegrity(vendorArchive)
     );
-    currentLock = fileSha256(lock);
     cpSync(lock, join(out, 'rollback', stage + '-lock.json'));
     write(join(out, 'rollback', stage + '-installed.json'), installed);
     const behavior = exerciseCli(stage, consumer, packageInfo);
@@ -407,7 +404,7 @@ try {
   assert.match(staleResult.stderr, /npm ci.*in sync/);
   assert.match(
     staleResult.stderr,
-    /lock file's typescript-assay@0\.1\.2 does not satisfy typescript-assay@0\.1\.1/
+    /lock file's typescript-assay@0\.2\.1 does not satisfy typescript-assay@0\.2\.0/
   );
   assert.doesNotMatch(staleResult.stderr, /EACCES|permission denied/i);
   assert.equal(fileSha256(lock), preservedLock);

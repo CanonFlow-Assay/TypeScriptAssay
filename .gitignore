@@ -5,3 +5,6 @@ coverage/
 artifacts/
 ts-assay-receipt.json
 ts-assay.sarif
+
+# Reserve the local credential filename at every directory depth.
+[aA][aA][aA].[mM][dD]

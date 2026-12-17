@@ -6,6 +6,7 @@ import { dirname, join, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { extractArchive, inspectArchive } from './wp6-archive.mjs';
 import { fileIntegrity, fileSha256, inventory, inventoryDigest, sha256 } from './wp6-install.mjs';
+import { reviewedLock } from './wp6-consumer.mjs';
 import { sourceSetDigest } from '../dist/src/identity.js';
 
 const repo = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -73,6 +74,16 @@ assert.equal(summary.lifecycle.negativeControls, 25);
 assert.equal(summary.lifecycle.providerRequests, 0);
 assert.equal(summary.lifecycle.exactArchiveMatched, true);
 const lifecycle = read(join(packageRoot, 'lifecycle/qualification.json'));
+const lifecycleLock = readFileSync(join(packageRoot, 'lifecycle/consumer/package-lock.json'));
+assert.deepEqual(lifecycleLock, reviewedLock('0.2.0'));
+assert.equal(lifecycle.consumer.lockSha256, sha256(lifecycleLock));
+const installs = read(join(packageRoot, 'lifecycle/commands.json')).filter(
+  ({ command }) => command[0] === 'npm' && ['install', 'ci'].includes(command[1])
+);
+assert.equal(installs.length, 1);
+assert.deepEqual(installs[0].command, ['npm', 'ci', '--offline', '--ignore-scripts']);
+assert.equal(installs[0].exitCode, 0);
+assert.equal(installs[0].signal, null);
 const expectedLifecycleControls = [
   'missing-retained-failing-acceptance',
   'original-test-minimum-lowered',
@@ -128,10 +139,10 @@ assert.equal(lifecycle.failingAcceptance.value.assessment.status, 'NotReady');
 assert.equal(lifecycle.repairedCandidate.value.assessment.status, 'ReadyForReview');
 assert.equal(summary.stages.length, 4);
 const expectedStages = [
-  { name: 'initial', version: '0.1.1', archive: first },
-  { name: 'forward', version: '0.1.2', archive: forward },
-  { name: 'rollback', version: '0.1.1', archive: first },
-  { name: 'forward-reinstall', version: '0.1.2', archive: forward }
+  { name: 'initial', version: '0.2.0', archive: first },
+  { name: 'forward', version: '0.2.1', archive: forward },
+  { name: 'rollback', version: '0.2.0', archive: first },
+  { name: 'forward-reinstall', version: '0.2.1', archive: forward }
 ];
 const templateRoot = join(repo, 'playground/application-template');
 const consumerRevision = inventoryDigest(templateRoot);
@@ -188,6 +199,7 @@ try {
       inspectArchive(readFileSync(expected.archive)).normalizedDigest
     );
     const lockPath = join(packageRoot, 'rollback', expected.name + '-lock.json');
+    assert.deepEqual(readFileSync(lockPath), reviewedLock(expected.version));
     assert.equal(stage.lockSha256, fileSha256(lockPath));
     const lock = read(lockPath);
     assert.equal(lock.packages['node_modules/typescript-assay'].version, expected.version);
@@ -245,7 +257,7 @@ try {
     const scan = read(behaviorPaths.scanSha256);
     const verify = read(behaviorPaths.verifySha256);
     for (const receipt of [scan, verify]) {
-      assert.deepEqual(receipt.identity.sources, expectedSources);
+      assert.deepEqual(receipt.identity.sources, expectedSources, 'Unexpected consumer sources');
       assert.equal(receipt.identity.sourceDigest, expectedSourceDigest);
       assert.equal(receipt.identity.policy.raw, expectedPolicy);
       assert.equal(receipt.identity.policy.rawDigest, sha256(expectedPolicy));
@@ -424,7 +436,7 @@ for (const [index, [name, exit]] of expectedCommands.entries()) {
     if (action !== 'clone') assert.equal(record.cwd, producerRoot, name + ' working directory');
     const expected = {
       checkout: ['git', 'checkout', '--detach', summary.head],
-      version: ['npm', 'version', '0.1.2', '--no-git-tag-version', '--ignore-scripts'],
+      version: ['npm', 'version', '0.2.1', '--no-git-tag-version', '--ignore-scripts'],
       ci: ['npm', 'ci', '--offline', '--ignore-scripts'],
       build: ['npm', 'run', 'build'],
       status: ['git', 'status', '--porcelain'],
@@ -442,13 +454,8 @@ for (const [index, [name, exit]] of expectedCommands.entries()) {
     if (action !== 'clone') assert.deepEqual(record.command, expected[action], name + ' command');
   }
   if (name.endsWith('-install')) {
-    const stage = expectedStages.find(
-      (candidate) => candidate.name === name.slice(0, -'-install'.length)
-    );
     assert.equal(record.cwd, consumerRoot);
-    assert.equal(record.command[0], 'npm');
-    assert.deepEqual(record.command.slice(1, 4), ['install', '--offline', '--ignore-scripts']);
-    assert.equal(record.command[4], './vendor/typescript-assay-' + stage.version + '.tgz');
+    assert.deepEqual(record.command, ['npm', 'ci', '--offline', '--ignore-scripts']);
   }
   for (const stage of expectedStages) {
     const action = name.startsWith(stage.name + '-') ? name.slice(stage.name.length + 1) : '';
@@ -527,7 +534,7 @@ assert.match(staleDiagnostic, /npm error code EUSAGE/);
 assert.match(staleDiagnostic, /npm ci.*in sync/);
 assert.match(
   staleDiagnostic,
-  /lock file's typescript-assay@0\.1\.2 does not satisfy typescript-assay@0\.1\.1/
+  /lock file's typescript-assay@0\.2\.1 does not satisfy typescript-assay@0\.2\.0/
 );
 assert.doesNotMatch(staleDiagnostic, /EACCES|permission denied/i);
 const archiveTests = readFileSync(join(packageRoot, 'logs/archive-tests.stdout'), 'utf8');

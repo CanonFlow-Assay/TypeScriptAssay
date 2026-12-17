@@ -1,7 +1,14 @@
 # Alternate-source WP6 evidence fixture
 
-Codex independently produced this genuine Pass receipt for review #118 by copying `playground/application-template`, adding an exported constant to `src/domain/reservation.ts`, installing the exact reviewed 0.1.1 archive, and executing the installed bin.
+This fixture preserves the alternate-source test from review #118.
+Codex copied `playground/application-template` and retained the extra exported constant in `reservation.ts`.
+Codex installed the 0.2.0 candidate archive offline and ran the installed `ts-assay` executable.
 
-The receipt and SARIF are valid and have the same package version, policy and lock as the original consumer, but a different source digest. `verify.stdout`, `verify.stderr`, `read-verify.stdout` and `read-verify.stderr` retain the actual CLI outputs. `reservation.ts`, `policy.json` and `package-lock.json` identify the changed source and matching configuration.
+The alternate consumer uses the same package, policy and lock as the initial consumer.
+Its source digest differs.
+The receipt records a Pass for the alternate source.
+The fixture includes the receipt, SARIF report and command outputs.
 
-The WP6 evidence-control runner substitutes these genuine bytes into the initial stage and updates their recorded hashes. The validator must reject the resulting scan/verify source contradiction. This fixture is test evidence, not a release artifact or proof of application correctness.
+The evidence control substitutes these results and updates their hashes.
+The validator must reject the mismatch between the scanned and verified sources.
+The published package excludes this fixture.

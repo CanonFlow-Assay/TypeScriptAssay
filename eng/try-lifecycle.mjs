@@ -10,6 +10,7 @@ import {
 } from 'node:fs';
 import { dirname, resolve, relative } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { stageConsumer, checkConsumer } from './wp6-consumer.mjs';
 import { createHash } from 'node:crypto';
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..'),
   pkg = JSON.parse(readFileSync(resolve(root, 'package.json'), 'utf8'));
@@ -95,18 +96,9 @@ const consumer = resolve(output, 'consumer');
 cpSync(resolve(root, 'playground/application-template'), consumer, { recursive: true });
 mkdirSync(resolve(consumer, 'vendor'));
 cpSync(archive, resolve(consumer, 'vendor', packed.filename));
-command(
-  'npm',
-  [
-    'install',
-    '--offline',
-    '--ignore-scripts',
-    '--no-audit',
-    '--no-fund',
-    './vendor/' + packed.filename
-  ],
-  consumer
-);
+stageConsumer(consumer, pkg.version);
+command('npm', ['ci', '--offline', '--ignore-scripts'], consumer);
+const lockSha256 = checkConsumer(consumer, pkg.version);
 const installed = resolve(consumer, 'node_modules', pkg.name);
 const payload = packed.files
   .map((file) => {
@@ -500,6 +492,7 @@ const report = {
   consumer: {
     root: consumer,
     installedFromArchive: true,
+    lockSha256,
     sourceProjectReferences: false,
     payloadFiles: payload.length
   },

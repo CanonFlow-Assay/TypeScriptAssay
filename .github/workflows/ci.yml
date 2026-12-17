@@ -13,6 +13,10 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - name: Check tracked paths before installing dependencies
+        run: |
+          ./eng/check-release-paths.sh
+          ./eng/test-release-paths.sh
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: 20.20.2
@@ -33,9 +37,11 @@ jobs:
       - name: Prepare dependency cache for the offline package consumer
         run: |
           cache_root="$(mktemp -d)"
-          npm pack --ignore-scripts --json --pack-destination "$cache_root" > "$cache_root/pack.json"
-          archive="$(node -e 'console.log(JSON.parse(require("fs").readFileSync(process.argv[1], "utf8"))[0].filename)' "$cache_root/pack.json")"
-          npm install --prefix "$cache_root/consumer" --ignore-scripts --no-audit --no-fund "$cache_root/$archive"
+          cp -R playground/application-template "$cache_root/consumer"
+          mkdir "$cache_root/consumer/vendor"
+          npm pack --ignore-scripts --pack-destination "$cache_root/consumer/vendor"
+          node --input-type=module -e 'import { stageConsumer } from "./eng/wp6-consumer.mjs"; stageConsumer(process.argv[1], "0.2.0");' "$cache_root/consumer"
+          npm ci --prefix "$cache_root/consumer" --ignore-scripts --no-audit --no-fund
       - name: Independent package consumer and retained repair lifecycle
         run: npm run lifecycle -- "$PWD/artifacts/ci-lifecycle"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02

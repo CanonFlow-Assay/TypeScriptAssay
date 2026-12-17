@@ -1,6 +1,6 @@
 {
   "artifacts": {
-    "sarifDigest": "a246adb95c5960f648080053fdf52ebdde0c5b4f8e069de8463305fdc7533130"
+    "sarifDigest": "3fc4772e35fdc88728c8432cac69089ce7c33ac9dbefa8139c9c9e6435118651"
   },
   "authoritative": true,
   "authorityLimitations": [
@@ -24,11 +24,11 @@
   "generatedAt": "2026-12-14T00:00:00.000Z",
   "identity": {
     "complete": true,
-    "digest": "5ecb4531d70cdadbc930d80850334ea32aacf6ae5ae2888a90b618cc7d8307d5",
+    "digest": "5163f3dd7977ad99a7b89aeebe192065da7e3cef163e9d6aa112c10543436bfc",
     "gaps": [],
     "locks": [
       {
-        "digest": "7d6a99b44c0519920e5422a50cf74118ea713acd12f7106e1dd6089f555d18e3",
+        "digest": "268d5635fb1b735d636a5993c8740969383ce0248ca7b9306e4fbbd608d6ee6f",
         "kind": "package-lock",
         "path": "package-lock.json"
       }
@@ -85,7 +85,7 @@
       },
       "references": [],
       "workspace": {
-        "digest": "432ef067f29740a175ccbc133bb7a6b50e2f6cdca8a9155f335d5fd5c1e8806e",
+        "digest": "e1282946cbbefca19fe1d6901161287331cbff26b67d797e80aaed825e42bc6a",
         "kind": "single-project",
         "path": "package.json",
         "supported": true
@@ -115,7 +115,7 @@
     ]
   },
   "mode": "verify",
-  "packageLockDigest": "7d6a99b44c0519920e5422a50cf74118ea713acd12f7106e1dd6089f555d18e3",
+  "packageLockDigest": "268d5635fb1b735d636a5993c8740969383ce0248ca7b9306e4fbbd608d6ee6f",
   "policy": {
     "digest": "50c5520f504c1979194c22a9b6d54c64759757e9f4900920ec4b300d736fb7fd",
     "profile": "new"
@@ -134,7 +134,7 @@
     {
       "command": "node eng/test.mjs",
       "exitCode": 0,
-      "outputDigest": "a84d759c6f8d732e6deb22fa9cf56b85f8c2d5d9ac76a06bd8028424d7f8d660",
+      "outputDigest": "a2e23cb831d51d27a74a545cf3b6dc5726f861f59bd3e2885a99967f4a1b5ef4",
       "status": "passed"
     }
   ],
@@ -161,7 +161,7 @@
     ]
   },
   "toolchain": {
-    "cli": "0.1.1",
+    "cli": "0.2.0",
     "node": "v20.20.2",
     "packageManager": "npm 10.8.2",
     "typescript": "5.7.3"
